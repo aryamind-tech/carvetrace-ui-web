@@ -3,6 +3,8 @@ import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { post } from "@/api/client";
 import Card from "@/components/ui/Card";
+import { InsufficientPermissions } from "@/components/ui/InsufficientPermissions";
+import { useCanPerform } from "@/contexts/AuthContext";
 import type { ReconcileJobDto } from "@/api/types";
 
 const STEPS = ["Select source", "Configure comparison", "Review & run"] as const;
@@ -38,6 +40,7 @@ const INITIAL: ReconcileFormState = {
 };
 
 export default function Reconcile() {
+  const canRun = useCanPerform("run_reconcile");
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<ReconcileFormState>(INITIAL);
   const navigate = useNavigate();
@@ -69,6 +72,10 @@ export default function Reconcile() {
 
   function update<K extends keyof ReconcileFormState>(k: K, v: ReconcileFormState[K]) {
     setForm((p) => ({ ...p, [k]: v }));
+  }
+
+  if (!canRun) {
+    return <InsufficientPermissions requiredRole="OPERATOR" operation="run_reconcile" />;
   }
 
   return (

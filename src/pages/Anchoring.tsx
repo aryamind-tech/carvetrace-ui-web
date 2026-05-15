@@ -6,6 +6,7 @@ import HashDisplay from "@/components/ui/HashDisplay";
 import VerdictBadge from "@/components/ui/VerdictBadge";
 import type { AnchorDto } from "@/api/types";
 import { formatDistanceToNow } from "date-fns";
+import { useCanPerform } from "@/contexts/AuthContext";
 
 interface AnchorJobDto {
   jobId: string;
@@ -15,6 +16,7 @@ interface AnchorJobDto {
 }
 
 export default function Anchoring() {
+  const canTriggerManual = useCanPerform("trigger_manual_anchor");
   const qc = useQueryClient();
   const [expanded, setExpanded] = useState<number | null>(null);
 
@@ -57,9 +59,11 @@ export default function Anchoring() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold tracking-tight">TSA anchoring</h1>
-        <button className="btn-primary" onClick={() => manual.mutate()} disabled={manual.isPending}>
-          {manual.isPending ? "Anchoring…" : "Anchor now"}
-        </button>
+        {canTriggerManual && (
+          <button className="btn-primary" onClick={() => manual.mutate()} disabled={manual.isPending}>
+            {manual.isPending ? "Anchoring…" : "Anchor now"}
+          </button>
+        )}
       </div>
 
       {manual.data && (

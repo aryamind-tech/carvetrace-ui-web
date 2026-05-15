@@ -3,6 +3,7 @@ import { get } from "@/api/client";
 import Card from "@/components/ui/Card";
 import HashDisplay from "@/components/ui/HashDisplay";
 import { Link } from "react-router-dom";
+import { useCanPerform } from "@/contexts/AuthContext";
 import type {
   ChainStatusDto,
   EventSummaryDto,
@@ -12,6 +13,9 @@ import type {
 import { formatDistanceToNow } from "date-fns";
 
 export default function Dashboard() {
+  const canRunReconcile = useCanPerform("run_reconcile");
+  const canGenerateReport = useCanPerform("generate_report");
+  const canVerify = useCanPerform("verify_file");
   const status = useQuery({
     queryKey: ["chain", "status"],
     queryFn: () => get<ChainStatusDto>("/chain/status"),
@@ -70,15 +74,26 @@ export default function Dashboard() {
 
         <Card title="Quick actions">
           <div className="flex flex-col gap-2">
-            <Link to="/reconcile" className="btn-primary">
-              Run reconcile
-            </Link>
-            <Link to="/reports" className="btn-ghost">
-              Generate report
-            </Link>
-            <Link to="/verify" className="btn-ghost">
-              Verify a file
-            </Link>
+            {canRunReconcile && (
+              <Link to="/reconcile" className="btn-primary">
+                Run reconcile
+              </Link>
+            )}
+            {canGenerateReport && (
+              <Link to="/reports" className="btn-ghost">
+                Generate report
+              </Link>
+            )}
+            {canVerify && (
+              <Link to="/verify" className="btn-ghost">
+                Verify a file
+              </Link>
+            )}
+            {!canRunReconcile && !canGenerateReport && !canVerify && (
+              <p className="text-xs text-slate-500">
+                Your role doesn't permit any generation actions. Browse events on the left.
+              </p>
+            )}
           </div>
         </Card>
       </div>

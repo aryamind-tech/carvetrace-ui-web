@@ -3,6 +3,8 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { post, api } from "@/api/client";
 import Card from "@/components/ui/Card";
+import { InsufficientPermissions } from "@/components/ui/InsufficientPermissions";
+import { useCanPerform } from "@/contexts/AuthContext";
 
 interface SpotlightProofDto {
   jobId: string;
@@ -16,6 +18,7 @@ interface SpotlightProofDto {
 }
 
 export default function ProveEvent() {
+  const canGenerate = useCanPerform("generate_spotlight");
   const [searchParams] = useSearchParams();
   const initialHash = searchParams.get("hash") ?? "";
   const navigate = useNavigate();
@@ -27,6 +30,12 @@ export default function ProveEvent() {
     mutationFn: () =>
       post<SpotlightProofDto>("/prove-event", { [mode]: subject, format }),
   });
+
+  if (!canGenerate) {
+    return (
+      <InsufficientPermissions requiredRole="OPERATOR" operation="generate_spotlight" />
+    );
+  }
 
   async function verifyThisProof() {
     if (!submit.data?.downloadUrl) return;

@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { get, post, api } from "@/api/client";
 import Card from "@/components/ui/Card";
 import VerdictBadge from "@/components/ui/VerdictBadge";
+import { InsufficientPermissions } from "@/components/ui/InsufficientPermissions";
+import { useCanPerform } from "@/contexts/AuthContext";
 
 interface ReportJobDto {
   jobId: string;
@@ -16,6 +18,7 @@ interface ReportJobDto {
 }
 
 export default function Reports() {
+  const canGenerate = useCanPerform("generate_report");
   const qc = useQueryClient();
   const [format, setFormat] = useState<"pdf" | "html" | "md" | "json">("pdf");
   const [from, setFrom] = useState("");
@@ -82,6 +85,10 @@ export default function Reports() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeJob.data?.status, previewJobId]);
+
+  if (!canGenerate) {
+    return <InsufficientPermissions requiredRole="OPERATOR" operation="generate_report" />;
+  }
 
   return (
     <div className="space-y-6">
