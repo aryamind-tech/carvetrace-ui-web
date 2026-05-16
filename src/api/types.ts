@@ -61,6 +61,15 @@ export interface AnchorDto {
   status: "VALID" | "EXPIRED" | "UNVERIFIED";
 }
 
+export interface IntegrityResultDto {
+  status: "PASS" | "FAIL" | "ERROR" | "PENDING";
+  lastCheckedAt: string | null;
+  eventsChecked: number;
+  durationMillis: number;
+  firstDivergenceSeq: number;
+  divergenceReason: string | null;
+}
+
 export interface ReconcileResultDto {
   verdict: string;
   exitCode: number;

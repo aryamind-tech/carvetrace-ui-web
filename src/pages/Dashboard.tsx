@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { get } from "@/api/client";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { get, post } from "@/api/client";
 import Card from "@/components/ui/Card";
 import HashDisplay from "@/components/ui/HashDisplay";
 import { Link } from "react-router-dom";
@@ -9,6 +9,7 @@ import type {
   EventSummaryDto,
   PageResultDto,
   AnchorDto,
+  IntegrityResultDto,
 } from "@/api/types";
 import { formatDistanceToNow } from "date-fns";
 
@@ -16,6 +17,8 @@ export default function Dashboard() {
   const canRunReconcile = useCanPerform("run_reconcile");
   const canGenerateReport = useCanPerform("generate_report");
   const canVerify = useCanPerform("verify_file");
+  const canRunIntegrity = useCanPerform("run_integrity_check");
+  const queryClient = useQueryClient();
   const status = useQuery({
     queryKey: ["chain", "status"],
     queryFn: () => get<ChainStatusDto>("/chain/status"),
@@ -29,12 +32,21 @@ export default function Dashboard() {
     queryFn: () => get<AnchorDto>("/anchors/latest"),
     retry: false,
   });
+  const integrity = useQuery({
+    queryKey: ["integrity", "status"],
+    queryFn: () => get<IntegrityResultDto>("/integrity/status"),
+    retry: false,
+  });
+  const runIntegrity = useMutation({
+    mutationFn: () => post<IntegrityResultDto>("/integrity/check"),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["integrity"] }),
+  });
 
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Card title="Chain head">
           {status.isLoading && <p className="text-slate-500 text-sm">Loading…</p>}
           {status.error && <p className="text-rose-600 text-sm">Server unreachable.</p>}
@@ -69,6 +81,43 @@ export default function Dashboard() {
                 <HashDisplay value={anchor.data.chainHeadAtAnchor} />
               </Row>
             </dl>
+          )}
+        </Card>
+
+        <Card title="Chain integrity">
+          {integrity.isLoading && <p className="text-slate-500 text-sm">Loading…</p>}
+          {integrity.isError && (
+            <p className="text-sm text-slate-500">No integrity result available yet.</p>
+          )}
+          {integrity.data && (
+            <dl className="space-y-2 text-sm">
+              <Row label="Status">
+                <IntegrityBadge status={integrity.data.status} />
+              </Row>
+              <Row label="Last check">
+                {integrity.data.lastCheckedAt
+                  ? formatDistanceToNow(new Date(integrity.data.lastCheckedAt), {
+                      addSuffix: true,
+                    })
+                  : "—"}
+              </Row>
+              <Row label="Events checked">{integrity.data.eventsChecked}</Row>
+              {integrity.data.status === "FAIL" && (
+                <p className="rounded border border-rose-200 bg-rose-50 p-2 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-200">
+                  Divergence at seq={integrity.data.firstDivergenceSeq}. Contact your security team.
+                </p>
+              )}
+            </dl>
+          )}
+          {canRunIntegrity && (
+            <button
+              type="button"
+              onClick={() => runIntegrity.mutate()}
+              disabled={runIntegrity.isPending}
+              className="btn-ghost mt-3 w-full"
+            >
+              {runIntegrity.isPending ? "Running…" : "Run check now"}
+            </button>
           )}
         </Card>
 
@@ -145,6 +194,22 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
       <dd className="font-mono text-xs">{children}</dd>
     </div>
   );
+}
+
+function IntegrityBadge({ status }: { status: IntegrityResultDto["status"] }) {
+  const cls = (() => {
+    switch (status) {
+      case "PASS":
+        return "bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-100";
+      case "FAIL":
+        return "bg-rose-100 text-rose-700 dark:bg-rose-900 dark:text-rose-100";
+      case "ERROR":
+        return "bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-100";
+      default:
+        return "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200";
+    }
+  })();
+  return <span className={`rounded px-2 py-0.5 text-xs ${cls}`}>{status}</span>;
 }
 
 function formatAge(seconds: number): string {
