@@ -11,6 +11,25 @@ export const api = axios.create({
   headers: { Accept: "application/json" },
 });
 
+/**
+ * v0.2.3 AUDIT.FIX G.2 : the 401 redirect URL is operator-configurable via
+ * the `signInUrl` field on GET /api/v1/auth/me. The AuthProvider calls
+ * setSignInUrl after a successful fetch ; the 401 interceptor reads it
+ * via getSignInUrl. Before the first successful /auth/me (e.g. when the
+ * very first request is the /auth/me 401), we fall back to the
+ * oauth2-proxy convention for backward-compat.
+ */
+let configuredSignInUrl: string | null = null;
+const DEFAULT_SIGN_IN_URL = "/oauth2/sign_in";
+
+export function setSignInUrl(url: string | null | undefined): void {
+  configuredSignInUrl = url && url.length > 0 ? url : null;
+}
+
+export function getSignInUrl(): string {
+  return configuredSignInUrl ?? DEFAULT_SIGN_IN_URL;
+}
+
 // v0.2.3 — auth-aware error handling.
 // 401 → reverse-proxy session expired ; redirect to sign-in.
 // 403 → authenticated but role insufficient ; surface a toast.
@@ -30,10 +49,12 @@ api.interceptors.response.use(
     if (status === 401) {
       // The proxy typically intercepts before the request reaches the
       // backend ; this branch fires when the SPA bypasses the proxy
-      // somehow (e.g., session cookie expired). Redirect back to login,
-      // preserving the current URL so the user lands where they were.
+      // somehow (e.g., session cookie expired). Redirect to the
+      // operator-configured sign-in URL (default /oauth2/sign_in for
+      // oauth2-proxy ; can be /authelia/, an external IdP URL, etc.).
+      // The `rd` param is preserved so the IdP routes back after sign-in.
       const here = window.location.pathname + window.location.search;
-      window.location.href = "/oauth2/sign_in?rd=" + encodeURIComponent(here);
+      window.location.href = getSignInUrl() + "?rd=" + encodeURIComponent(here);
       return Promise.reject(error);
     }
     if (status === 403) {
