@@ -11,6 +11,7 @@ import type {
   AnchorDto,
   IntegrityResultDto,
   OutboxIntegrityStatsDto,
+  PublisherStatusDto,
 } from "@/api/types";
 import { formatDistanceToNow } from "date-fns";
 
@@ -41,6 +42,11 @@ export default function Dashboard() {
   const outboxIntegrity = useQuery({
     queryKey: ["outbox", "integrity"],
     queryFn: () => get<OutboxIntegrityStatsDto>("/outbox/integrity"),
+    retry: false,
+  });
+  const publisherStatus = useQuery({
+    queryKey: ["anchors", "publisher-status"],
+    queryFn: () => get<PublisherStatusDto[]>("/anchors/publisher-status"),
     retry: false,
   });
   const runIntegrity = useMutation({
@@ -158,6 +164,32 @@ export default function Dashboard() {
                 </p>
               )}
             </dl>
+          </Card>
+        )}
+
+        {publisherStatus.data && publisherStatus.data.length > 0 && (
+          <Card title="External anchor publishers">
+            <ul className="space-y-2 text-sm">
+              {publisherStatus.data.map((p) => {
+                const ok = p.successTotal > 0 && (p.failureTotal === 0 || (p.lastSuccessAt !== null && (p.lastFailureAt === null || new Date(p.lastSuccessAt) > new Date(p.lastFailureAt))));
+                const cls = ok
+                  ? "bg-emerald-100 text-emerald-700"
+                  : p.failureTotal > 0 || p.timeoutTotal > 0
+                  ? "bg-rose-100 text-rose-700"
+                  : "bg-slate-100 text-slate-700";
+                return (
+                  <li
+                    key={p.publisherId}
+                    className="flex items-center justify-between gap-2"
+                  >
+                    <span className="font-mono text-xs">{p.publisherId}</span>
+                    <span className={`rounded px-2 py-0.5 text-xs ${cls}`}>
+                      {p.successTotal}↑ / {p.failureTotal + p.timeoutTotal}↓
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
           </Card>
         )}
 

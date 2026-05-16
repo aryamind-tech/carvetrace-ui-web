@@ -84,6 +84,15 @@ export interface OutboxIntegrityStatsDto {
   lastTamperedAt: string | null;
 }
 
+export interface PublisherStatusDto {
+  publisherId: string;
+  successTotal: number;
+  failureTotal: number;
+  timeoutTotal: number;
+  lastSuccessAt: string | null;
+  lastFailureAt: string | null;
+}
+
 export interface ReconcileResultDto {
   verdict: string;
   exitCode: number;
