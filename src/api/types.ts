@@ -70,6 +70,20 @@ export interface IntegrityResultDto {
   divergenceReason: string | null;
 }
 
+export type OutboxStatus =
+  | "PENDING"
+  | "PUBLISHING"
+  | "PUBLISHED"
+  | "FAILED"
+  | "TAMPERED";
+
+export interface OutboxIntegrityStatsDto {
+  countsByStatus: Record<OutboxStatus, number>;
+  total: number;
+  tamperedLast24h: number;
+  lastTamperedAt: string | null;
+}
+
 export interface ReconcileResultDto {
   verdict: string;
   exitCode: number;

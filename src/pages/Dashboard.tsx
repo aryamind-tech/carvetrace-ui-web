@@ -10,6 +10,7 @@ import type {
   PageResultDto,
   AnchorDto,
   IntegrityResultDto,
+  OutboxIntegrityStatsDto,
 } from "@/api/types";
 import { formatDistanceToNow } from "date-fns";
 
@@ -35,6 +36,11 @@ export default function Dashboard() {
   const integrity = useQuery({
     queryKey: ["integrity", "status"],
     queryFn: () => get<IntegrityResultDto>("/integrity/status"),
+    retry: false,
+  });
+  const outboxIntegrity = useQuery({
+    queryKey: ["outbox", "integrity"],
+    queryFn: () => get<OutboxIntegrityStatsDto>("/outbox/integrity"),
     retry: false,
   });
   const runIntegrity = useMutation({
@@ -120,6 +126,40 @@ export default function Dashboard() {
             </button>
           )}
         </Card>
+
+        {outboxIntegrity.data && outboxIntegrity.data.total > 0 && (
+          <Card title="Outbox integrity">
+            <dl className="space-y-2 text-sm">
+              <Row label="Total rows">{outboxIntegrity.data.total}</Row>
+              <Row label="Published">
+                {outboxIntegrity.data.countsByStatus.PUBLISHED ?? 0}
+              </Row>
+              <Row label="Pending">
+                {outboxIntegrity.data.countsByStatus.PENDING ?? 0}
+              </Row>
+              <Row label="Failed">
+                {outboxIntegrity.data.countsByStatus.FAILED ?? 0}
+              </Row>
+              <Row label="Tampered">
+                <span
+                  className={
+                    (outboxIntegrity.data.countsByStatus.TAMPERED ?? 0) > 0
+                      ? "text-rose-600 font-semibold"
+                      : ""
+                  }
+                >
+                  {outboxIntegrity.data.countsByStatus.TAMPERED ?? 0}
+                </span>
+              </Row>
+              {(outboxIntegrity.data.countsByStatus.TAMPERED ?? 0) > 0 && (
+                <p className="rounded border border-rose-200 bg-rose-50 p-2 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-200">
+                  {outboxIntegrity.data.countsByStatus.TAMPERED} tampered rows
+                  detected. Investigate immediately.
+                </p>
+              )}
+            </dl>
+          </Card>
+        )}
 
         <Card title="Quick actions">
           <div className="flex flex-col gap-2">
