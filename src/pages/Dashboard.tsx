@@ -12,6 +12,7 @@ import type {
   IntegrityResultDto,
   OutboxIntegrityStatsDto,
   PublisherStatusDto,
+  TsaSchedulerStatusDto,
 } from "@/api/types";
 import { formatDistanceToNow } from "date-fns";
 
@@ -47,6 +48,11 @@ export default function Dashboard() {
   const publisherStatus = useQuery({
     queryKey: ["anchors", "publisher-status"],
     queryFn: () => get<PublisherStatusDto[]>("/anchors/publisher-status"),
+    retry: false,
+  });
+  const tsaStatus = useQuery({
+    queryKey: ["tsa", "status"],
+    queryFn: () => get<TsaSchedulerStatusDto>("/tsa/status"),
     retry: false,
   });
   const runIntegrity = useMutation({
@@ -167,6 +173,29 @@ export default function Dashboard() {
           </Card>
         )}
 
+        {tsaStatus.data && (
+          <Card title="TSA scheduler">
+            <dl className="space-y-2 text-sm">
+              <Row label="Status">
+                <TsaStatusBadge status={tsaStatus.data} />
+              </Row>
+              <Row label="Consecutive failures">
+                {tsaStatus.data.consecutiveFailures} /{" "}
+                {tsaStatus.data.maxConsecutiveFailures}
+              </Row>
+              <Row label="Last successful anchor">
+                {tsaStatus.data.lastSuccessfulAnchorAt
+                  ? formatDistanceToNow(
+                      new Date(tsaStatus.data.lastSuccessfulAnchorAt),
+                      { addSuffix: true },
+                    )
+                  : "never"}
+              </Row>
+              <Row label="On escalation">{tsaStatus.data.onEscalation}</Row>
+            </dl>
+          </Card>
+        )}
+
         {publisherStatus.data && publisherStatus.data.length > 0 && (
           <Card title="External anchor publishers">
             <ul className="space-y-2 text-sm">
@@ -266,6 +295,22 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
       <dd className="font-mono text-xs">{children}</dd>
     </div>
   );
+}
+
+function TsaStatusBadge({ status }: { status: TsaSchedulerStatusDto }) {
+  const gapExceeded =
+    status.lastSuccessfulAnchorAt !== null &&
+    status.gapSeconds > status.gapAlertThresholdSeconds;
+  const down =
+    status.consecutiveFailures >= status.maxConsecutiveFailures || gapExceeded;
+  const degraded = !down && status.consecutiveFailures > 0;
+  const cls = down
+    ? "bg-rose-100 text-rose-700 dark:bg-rose-900 dark:text-rose-100"
+    : degraded
+    ? "bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-100"
+    : "bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-100";
+  const label = down ? "DOWN" : degraded ? "DEGRADED" : "UP";
+  return <span className={`rounded px-2 py-0.5 text-xs ${cls}`}>{label}</span>;
 }
 
 function IntegrityBadge({ status }: { status: IntegrityResultDto["status"] }) {

@@ -93,6 +93,15 @@ export interface PublisherStatusDto {
   lastFailureAt: string | null;
 }
 
+export interface TsaSchedulerStatusDto {
+  consecutiveFailures: number;
+  lastSuccessfulAnchorAt: string | null;
+  gapSeconds: number;
+  maxConsecutiveFailures: number;
+  gapAlertThresholdSeconds: number;
+  onEscalation: "WARN" | "HALT" | "PUBLISH";
+}
+
 export interface ReconcileResultDto {
   verdict: string;
   exitCode: number;
