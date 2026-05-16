@@ -11,17 +11,22 @@ export const api = axios.create({
   headers: { Accept: "application/json" },
 });
 
-// v0.2.3 — auth-aware error handling. 401 means the reverse-proxy session
-// expired (or the operator forgot to deploy a proxy) ; we redirect to the
-// oauth2-proxy sign-in page that customers configure at /oauth2/sign_in.
-// 403 means the proxy authenticated us but our role can't perform this
-// operation ; we surface a toast carrying the server's RFC 7807 detail so
-// the user sees the same wording in the API and the UI.
+// v0.2.3 — auth-aware error handling.
+// 401 → reverse-proxy session expired ; redirect to sign-in.
+// 403 → authenticated but role insufficient ; surface a toast.
+//
+// AUDIT.FIX G.1 : the toast text is built from the structured RFC 7807
+// extension fields (requiredRole + currentRole) rather than the server's
+// `detail` text, so localization and formatting live entirely on the
+// frontend. The `detail` field remains a generic fallback for 403 cases
+// that don't carry the structured fields (and for non-auth 403s).
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     const status = error?.response?.status;
-    const detail = error?.response?.data?.detail;
+    const data = error?.response?.data as
+      | { detail?: string; requiredRole?: string; currentRole?: string }
+      | undefined;
     if (status === 401) {
       // The proxy typically intercepts before the request reaches the
       // backend ; this branch fires when the SPA bypasses the proxy
@@ -32,11 +37,28 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
     if (status === 403) {
-      toast.error(detail ?? "You don't have permission to perform this action.");
+      toast.error(formatForbiddenMessage(data));
     }
     return Promise.reject(error);
   },
 );
+
+/**
+ * Build the 403 toast text. Prefers structured RFC 7807 fields ;
+ * falls back to the server's `detail` text ; finally to a generic
+ * message if neither is present.
+ */
+export function formatForbiddenMessage(data?: {
+  detail?: string;
+  requiredRole?: string;
+  currentRole?: string;
+}): string {
+  if (data?.requiredRole && data?.currentRole) {
+    return `This action requires the ${data.requiredRole} role. Your role is ${data.currentRole}.`;
+  }
+  if (data?.detail) return data.detail;
+  return "You don't have permission to perform this action.";
+}
 
 // Convenience wrappers for typed responses.
 export async function get<T>(path: string, params?: Record<string, unknown>): Promise<T> {

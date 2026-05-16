@@ -5,6 +5,14 @@ import Card from "./Card";
 interface InsufficientPermissionsProps {
   requiredRole: "VIEWER" | "OPERATOR" | "ADMIN";
   operation?: string;
+  /**
+   * Optional override for the role displayed as "your current role". Defaults
+   * to the role from useCurrentUser. v0.2.3 AUDIT.FIX G.1 : a caller rendering
+   * this component in response to a 403 RFC 7807 payload can pass the
+   * `currentRole` extension field directly, so the displayed role matches
+   * what the backend evaluated at the moment of the denial.
+   */
+  currentRole?: string;
 }
 
 /**
@@ -15,8 +23,10 @@ interface InsufficientPermissionsProps {
 export function InsufficientPermissions({
   requiredRole,
   operation,
+  currentRole,
 }: InsufficientPermissionsProps) {
   const user = useCurrentUser();
+  const displayedRole = currentRole ?? user.role;
   return (
     <Card title="Insufficient permissions">
       <div className="flex items-start gap-3 text-sm">
@@ -35,7 +45,7 @@ export function InsufficientPermissions({
             )}
           </p>
           <p>
-            Your current role is <strong>{user.role}</strong>
+            Your current role is <strong>{displayedRole}</strong>
             {user.username && (
               <>
                 {" "}
