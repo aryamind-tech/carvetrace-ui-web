@@ -8,6 +8,7 @@ import {
   Search,
   Clock,
   Settings as SettingsIcon,
+  ShieldCheck,
 } from "lucide-react";
 import clsx from "clsx";
 
@@ -20,12 +21,13 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { to: "/", label: "Dashboard", Icon: LayoutDashboard, end: true },
+  { to: "/ai-compliance", label: "AI compliance", Icon: ShieldCheck },
   { to: "/events", label: "Events", Icon: List },
+  { to: "/reports", label: "Reports", Icon: FileText },
+  { to: "/anchoring", label: "TSA anchoring", Icon: Clock },
   { to: "/verify", label: "Verify", Icon: FileCheck },
   { to: "/reconcile", label: "Reconcile", Icon: GitCompare },
-  { to: "/reports", label: "Reports", Icon: FileText },
   { to: "/prove-event", label: "Prove event", Icon: Search },
-  { to: "/anchoring", label: "TSA anchoring", Icon: Clock },
   { to: "/settings", label: "Settings", Icon: SettingsIcon },
 ];
 

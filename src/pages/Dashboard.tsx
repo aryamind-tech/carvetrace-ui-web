@@ -224,25 +224,23 @@ export default function Dashboard() {
 
         <Card title="Quick actions">
           <div className="flex flex-col gap-2">
-            {canRunReconcile && (
-              <Link to="/reconcile" className="btn-primary">
-                Run reconcile
-              </Link>
-            )}
+            <Link to="/ai-compliance" className="btn-primary">
+              Open AI compliance hub
+            </Link>
             {canGenerateReport && (
               <Link to="/reports" className="btn-ghost">
-                Generate report
+                Generate Annex IV supplement
+              </Link>
+            )}
+            {canRunReconcile && (
+              <Link to="/reconcile" className="btn-ghost">
+                Run reconcile
               </Link>
             )}
             {canVerify && (
               <Link to="/verify" className="btn-ghost">
                 Verify a file
               </Link>
-            )}
-            {!canRunReconcile && !canGenerateReport && !canVerify && (
-              <p className="text-xs text-slate-500">
-                Your role doesn't permit any generation actions. Browse events on the left.
-              </p>
             )}
           </div>
         </Card>

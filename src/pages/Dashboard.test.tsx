@@ -38,12 +38,14 @@ describe("Dashboard role-aware rendering", () => {
     );
     renderDashboard();
     expect(screen.queryByText(/Run reconcile/i)).toBeNull();
-    expect(screen.queryByText(/Generate report/i)).toBeNull();
+    expect(screen.queryByText(/Generate Annex IV/i)).toBeNull();
     // VIEWER can still verify files.
     expect(screen.getByText(/Verify a file/i)).toBeInTheDocument();
+    // All roles see the AI compliance hub link (no permission gate).
+    expect(screen.getByText(/Open AI compliance hub/i)).toBeInTheDocument();
   });
 
-  it("OPERATOR sees Run reconcile and Generate report actions", () => {
+  it("OPERATOR sees Run reconcile and Generate Annex IV actions", () => {
     vi.spyOn(authCtx, "useCanPerform").mockImplementation((op: string) =>
       op === "run_reconcile" ||
       op === "generate_report" ||
@@ -51,6 +53,6 @@ describe("Dashboard role-aware rendering", () => {
     );
     renderDashboard();
     expect(screen.getByText(/Run reconcile/i)).toBeInTheDocument();
-    expect(screen.getByText(/Generate report/i)).toBeInTheDocument();
+    expect(screen.getByText(/Generate Annex IV supplement/i)).toBeInTheDocument();
   });
 });

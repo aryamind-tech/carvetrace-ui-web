@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
 import Dashboard from "@/pages/Dashboard";
+import AiCompliance from "@/pages/AiCompliance";
 import Events from "@/pages/Events";
 import EventDetail from "@/pages/EventDetail";
 import Verify from "@/pages/Verify";
@@ -16,6 +17,7 @@ export default function App() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route index element={<Dashboard />} />
+        <Route path="ai-compliance" element={<AiCompliance />} />
         <Route path="events" element={<Events />} />
         <Route path="events/:hash" element={<EventDetail />} />
         <Route path="verify" element={<Verify />} />
