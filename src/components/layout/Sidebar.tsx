@@ -69,15 +69,15 @@ const GROUPS: NavGroup[] = [
 
 export default function Sidebar() {
   return (
-    <aside className="flex w-60 flex-shrink-0 flex-col border-r border-border-subtle bg-bg-raised px-3 py-5">
+    <aside className="flex w-60 flex-shrink-0 flex-col border-r border-edge-subtle bg-surface-raised px-3 py-5">
       {/* Logo + wordmark */}
       <div className="mb-6 flex items-center gap-2.5 px-2">
         <img src="/favicon.svg" alt="" width={26} height={26} />
         <div className="flex flex-col leading-tight">
-          <span className="font-display text-base font-semibold tracking-tight text-text-primary">
+          <span className="font-display text-base font-semibold tracking-tight text-ink-primary">
             CarveTrace
           </span>
-          <span className="font-mono text-[10px] uppercase tracking-wider-uppercase text-text-tertiary">
+          <span className="font-mono text-[10px] uppercase tracking-wider-uppercase text-ink-tertiary">
             v{pkg.version}
           </span>
         </div>
@@ -86,7 +86,7 @@ export default function Sidebar() {
       <nav className="flex-1 space-y-5 overflow-y-auto">
         {GROUPS.map((group) => (
           <div key={group.label}>
-            <p className="mb-1.5 px-2 font-mono text-[10px] font-semibold uppercase tracking-wider-uppercase text-text-tertiary">
+            <p className="mb-1.5 px-2 font-mono text-[10px] font-semibold uppercase tracking-wider-uppercase text-ink-tertiary">
               {group.label}
             </p>
             <div className="space-y-0.5">
@@ -100,7 +100,7 @@ export default function Sidebar() {
                       "group relative flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm transition-all duration-150",
                       isActive
                         ? "bg-brand-50 font-semibold text-brand-700"
-                        : "font-medium text-text-secondary hover:bg-bg-sunken hover:text-text-primary",
+                        : "font-medium text-ink-secondary hover:bg-surface-sunken hover:text-ink-primary",
                     )
                   }
                 >
@@ -115,7 +115,7 @@ export default function Sidebar() {
                       <Icon
                         size={16}
                         className={clsx(
-                          isActive ? "text-brand-600" : "text-text-tertiary",
+                          isActive ? "text-brand-600" : "text-ink-tertiary",
                         )}
                       />
                       {label}
@@ -129,8 +129,8 @@ export default function Sidebar() {
       </nav>
 
       {/* Footer : server status + identity */}
-      <div className="mt-4 border-t border-border-subtle px-2 pt-4">
-        <div className="flex items-center gap-2 text-text-secondary">
+      <div className="mt-4 border-t border-edge-subtle px-2 pt-4">
+        <div className="flex items-center gap-2 text-ink-secondary">
           <span
             aria-hidden="true"
             className="h-1.5 w-1.5 rounded-full bg-brand-600"
@@ -140,7 +140,7 @@ export default function Sidebar() {
           </span>
         </div>
         <div className="mt-2">
-          <span className="font-mono text-[10px] uppercase tracking-wider-uppercase text-text-tertiary">
+          <span className="font-mono text-[10px] uppercase tracking-wider-uppercase text-ink-tertiary">
             local-dev · ADMIN
           </span>
         </div>

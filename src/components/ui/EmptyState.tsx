@@ -31,15 +31,15 @@ export default function EmptyState({
         (className ?? "")
       }
     >
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-bg-sunken">
-        <Icon size={28} className="text-text-tertiary" strokeWidth={1.5} />
+      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-sunken">
+        <Icon size={28} className="text-ink-tertiary" strokeWidth={1.5} />
       </div>
       <div className="space-y-1">
-        <p className="font-display text-sm font-semibold text-text-primary">
+        <p className="font-display text-sm font-semibold text-ink-primary">
           {title}
         </p>
         {description && (
-          <p className="max-w-sm text-sm text-text-secondary">{description}</p>
+          <p className="max-w-sm text-sm text-ink-secondary">{description}</p>
         )}
       </div>
       {action && <div className="mt-2">{action}</div>}

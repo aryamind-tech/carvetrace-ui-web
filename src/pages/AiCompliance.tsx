@@ -259,19 +259,19 @@ function ObligationCard({
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-bg-sunken">
-              <Icon size={18} strokeWidth={1.5} className="text-text-secondary" aria-hidden />
+            <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-surface-sunken">
+              <Icon size={18} strokeWidth={1.5} className="text-ink-secondary" aria-hidden />
             </div>
             <div className="space-y-0.5">
               <p className="eyebrow">{article}</p>
-              <h3 className="font-display text-lg font-semibold tracking-tight text-text-primary">
+              <h3 className="font-display text-lg font-semibold tracking-tight text-ink-primary">
                 {title}
               </h3>
             </div>
           </div>
           <ComplianceStatusBadge status={status} />
         </div>
-        <p className="text-sm text-text-secondary">
+        <p className="text-sm text-ink-secondary">
           {count} signed event{count === 1 ? "" : "s"} of type{" "}
           <code className="code-chip">{eventType}</code> on the chain
         </p>

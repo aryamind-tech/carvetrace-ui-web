@@ -10,22 +10,25 @@ export default {
         // Reference targets : Datadog APM, Linear, Stripe Dashboard.
         // ============================================================
 
-        // App background + surfaces
-        bg: {
+        // App background + surfaces. NB: namespace is `surface` (not `bg`) to
+        // avoid collision with Tailwind's `bg-` utility prefix in @apply context.
+        surface: {
           base: "#fafafa",     // zinc-50
-          raised: "#ffffff",   // pure white for cards on bg-base
+          raised: "#ffffff",   // pure white for cards on surface-base
           sunken: "#f4f4f5",   // zinc-100
           overlay: "#27272a",  // zinc-800 for modals/popovers
         },
-        // Text
-        text: {
+        // Text. NB: namespace is `ink` (not `text`) to avoid collision with
+        // Tailwind's `text-` utility prefix in @apply context.
+        ink: {
           primary: "#18181b",   // zinc-900
           secondary: "#52525b", // zinc-600
           tertiary: "#a1a1aa",  // zinc-400
           inverse: "#fafafa",   // zinc-50 for dark surfaces
         },
-        // Border
-        border: {
+        // Border. NB: namespace is `edge` (not `border`) to avoid collision
+        // with Tailwind's `border-` utility prefix in @apply context.
+        edge: {
           subtle: "#e4e4e7",  // zinc-200
           DEFAULT: "#d4d4d8", // zinc-300
           strong: "#71717a",  // zinc-500
