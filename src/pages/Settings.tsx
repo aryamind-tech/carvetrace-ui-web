@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { get } from "@/api/client";
 import Card from "@/components/ui/Card";
+import PageHeader from "@/components/ui/PageHeader";
 import HashDisplay from "@/components/ui/HashDisplay";
 
 interface SettingsDto {
@@ -24,7 +25,10 @@ export default function Settings() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
+      <PageHeader
+        title="Settings"
+        subtitle="System configuration + operator identity. Read-only view ; mutations land via the CLI."
+      />
 
       <Card title="Server configuration (read-only)">
         {settings.isLoading && <p className="text-sm text-slate-500">Loading…</p>}

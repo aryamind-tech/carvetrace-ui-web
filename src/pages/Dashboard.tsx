@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { get, post } from "@/api/client";
 import Card from "@/components/ui/Card";
+import PageHeader from "@/components/ui/PageHeader";
 import HashDisplay from "@/components/ui/HashDisplay";
 import { Link } from "react-router-dom";
 import { useCanPerform } from "@/contexts/AuthContext";
@@ -62,10 +63,13 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
+      <PageHeader
+        title="Dashboard"
+        subtitle="System health + last evidence emitted. Drill into AI compliance for per-Article status."
+      />
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <Card title="Chain head">
+        <Card title="Chain head" variant="elevated">
           {status.isLoading && <p className="text-slate-500 text-sm">Loading…</p>}
           {status.error && <p className="text-rose-600 text-sm">Server unreachable.</p>}
           {status.data && (
@@ -94,7 +98,7 @@ export default function Dashboard() {
           */}
         </Card>
 
-        <Card title="Latest anchor">
+        <Card title="Latest anchor" variant="elevated">
           {anchor.isLoading && <p className="text-slate-500 text-sm">Loading…</p>}
           {anchor.isError && (
             <p className="text-sm text-slate-500">
@@ -113,7 +117,7 @@ export default function Dashboard() {
           )}
         </Card>
 
-        <Card title="Chain integrity">
+        <Card title="Chain integrity" variant="elevated">
           {integrity.isLoading && <p className="text-slate-500 text-sm">Loading…</p>}
           {integrity.isError && (
             <p className="text-sm text-slate-500">No integrity result available yet.</p>

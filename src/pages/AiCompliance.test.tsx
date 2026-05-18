@@ -36,8 +36,8 @@ describe("AiCompliance hub", () => {
     expect(screen.getByText(/Latest bias monitoring/i)).toBeInTheDocument();
     expect(screen.getByText(/Latest AI session/i)).toBeInTheDocument();
     expect(screen.getByText(/Active retention policy/i)).toBeInTheDocument();
-    // Quick actions point at signed-artefact workflows
-    expect(screen.getByText(/Run Article 12 audit/i)).toBeInTheDocument();
+    // Quick actions point at signed-artefact workflows (PageHeader action + Quick actions card render the same CTA)
+    expect(screen.getAllByText(/Run Article 12 audit/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/View all reports/i)).toBeInTheDocument();
   });
 
@@ -88,11 +88,12 @@ describe("AiCompliance hub", () => {
       return { items: [], hasMore: false, totalEvents: 0, eventsByType: {} };
     }) as never);
     renderPage();
+    // EmptyState (Phase 6) now uses concise 2-line copy
     expect(
-      await screen.findByText(/No AI Act events recorded yet/i),
+      await screen.findByText(/No AI Act events yet/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/No audit reports generated yet/i),
+      screen.getByText(/No Article 12 audit yet/i),
     ).toBeInTheDocument();
   });
 });

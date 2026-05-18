@@ -159,7 +159,24 @@ function ExpandableRow({
         onClick={onToggle}
       >
         <td className="py-2 text-slate-500">{new Date(anchor.anchorTimeHlc).toLocaleString()}</td>
-        <td className="py-2">{anchor.tsaProvider}</td>
+        <td className="py-2">
+          {anchor.tsaProvider.startsWith("OpenTimestamps:") ? (
+            <span title={anchor.tsaProvider}>
+              OpenTimestamps
+              {anchor.btcBlockHeight > 0 ? (
+                <span className="ml-2 inline-block rounded bg-emerald-100 px-1.5 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300">
+                  BTC #{anchor.btcBlockHeight}
+                </span>
+              ) : (
+                <span className="ml-2 inline-block rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
+                  pending
+                </span>
+              )}
+            </span>
+          ) : (
+            anchor.tsaProvider
+          )}
+        </td>
         <td className="py-2"><HashDisplay value={anchor.chainHeadAtAnchor} /></td>
         <td className="py-2 text-slate-500">{Math.round(anchor.ageSeconds / 60)}m</td>
         <td className="py-2"><VerdictBadge verdict={anchor.status === "VALID" ? "VERIFIED" : anchor.status} /></td>
@@ -179,6 +196,42 @@ function ExpandableRow({
                   ? "TSA cert expired"
                   : "Not verified at scrape time"}
               </Row>
+              {/* v0.3 CARVETRACE.OTS.COMPLETE_ROUNDTRIP — Bitcoin block reference for
+                  OpenTimestamps anchors. Comes from the signed TsaAnchor proto fields
+                  5-9 ; never computed UI-side. */}
+              {anchor.tsaProvider.startsWith("OpenTimestamps:") &&
+                anchor.btcBlockHeight > 0 && (
+                  <>
+                    <Row label="Bitcoin block">
+                      <a
+                        href={`https://blockstream.info/block/${anchor.btcBlockHash}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-accent hover:underline"
+                      >
+                        #{anchor.btcBlockHeight}
+                      </a>
+                    </Row>
+                    <Row label="Block hash">
+                      <code className="break-all font-mono">{anchor.btcBlockHash}</code>
+                    </Row>
+                    <Row label="Block mined (UTC)">
+                      {new Date(anchor.btcBlockTimeUnix * 1000).toISOString()}
+                    </Row>
+                    <Row label="OTS upgrade status">{anchor.otsUpgradeStatus}</Row>
+                  </>
+                )}
+              {anchor.tsaProvider.startsWith("OpenTimestamps:") &&
+                anchor.btcBlockHeight === 0 && (
+                  <Row label="Bitcoin block">
+                    <span
+                      className="text-amber-700 dark:text-amber-300"
+                      title="OpenTimestamps calendars batch digests into a single Merkle tree and commit the root to Bitcoin every ~1-6 hours. Once the block is mined, the proof can be upgraded via `carvetrace tsa-upgrade-ots` or auto-discovered on the next `carvetrace verify` call."
+                    >
+                      Pending confirmation (~1-6h)
+                    </span>
+                  </Row>
+                )}
             </dl>
           </td>
         </tr>

@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import { get } from "@/api/client";
 import Card from "@/components/ui/Card";
+import PageHeader from "@/components/ui/PageHeader";
+import EmptyState from "@/components/ui/EmptyState";
 import CopyableCommand from "@/components/ui/CopyableCommand";
 import HashDisplay from "@/components/ui/HashDisplay";
 import ComplianceStatusBadge, {
@@ -63,14 +65,16 @@ export default function AiCompliance() {
 
   return (
     <div className="space-y-6">
-      <header className="flex items-end justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">AI Act compliance</h1>
-          <p className="text-sm text-slate-500">
-            Every status below is attributable to a signed event or signed report on the chain.
-          </p>
-        </div>
-      </header>
+      <PageHeader
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "AI Compliance" }]}
+        title="AI Act compliance"
+        subtitle="Every status below is attributable to a signed event or signed report on the chain."
+        actions={
+          <Link to="/ai-compliance/audit" className="btn-primary">
+            Run Article 12 audit
+          </Link>
+        }
+      />
 
       <Card title="Quick actions">
         <div className="flex flex-wrap gap-2 text-sm">
@@ -144,13 +148,16 @@ export default function AiCompliance() {
         </Link>
       }>
         {!latestReport && (
-          <div className="flex flex-col items-center gap-2 py-4 text-center">
-            <FileText size={28} className="text-slate-300 dark:text-slate-600" />
-            <p className="text-sm text-slate-500">
-              No audit reports generated yet. Run an Article 12 audit to produce a signed
-              Article12CoverageReport.
-            </p>
-          </div>
+          <EmptyState
+            Icon={FileText}
+            title="No Article 12 audit yet"
+            description="Run your first compliance audit to produce a signed Article12CoverageReport."
+            action={
+              <Link to="/ai-compliance/audit" className="btn-primary">
+                Run Article 12 audit
+              </Link>
+            }
+          />
         )}
         {latestReport && (
           <dl className="space-y-2 text-sm">
@@ -184,14 +191,17 @@ export default function AiCompliance() {
       >
         {recent.isLoading && <p className="text-slate-500 text-sm">Loading…</p>}
         {recent.data && recentAiAct.length === 0 && (
-          <div className="flex flex-col items-center gap-2 py-4 text-center">
-            <Inbox size={28} className="text-slate-300 dark:text-slate-600" />
-            <p className="text-sm text-slate-500">
-              No AI Act events recorded yet. Get started by registering your first model
-              via the CLI:
-            </p>
-            <CopyableCommand command="carvetrace model-register" />
-          </div>
+          <EmptyState
+            Icon={Inbox}
+            title="No AI Act events yet"
+            description={
+              <>
+                Register your first model via the CLI to start producing
+                compliance evidence.
+              </>
+            }
+            action={<CopyableCommand command="carvetrace model-register" />}
+          />
         )}
         {recentAiAct.length > 0 && (
           <ul className="space-y-1 text-sm">
@@ -239,32 +249,37 @@ function ObligationCard({
 }: ObligationProps) {
   if (hideWhenEmpty && count === 0) return null;
   const status: ComplianceStatus = count > 0 ? "COVERED" : "GAP";
+  const variant = latest ? "interactive" : "default";
   return (
-    <Card>
-      <div className="space-y-2">
-        <div className="flex items-start justify-between gap-2">
+    <Card
+      variant={variant}
+      className="p-5"
+      onClick={latest ? () => (window.location.href = `/events/${latest.hash}`) : undefined}
+    >
+      <div className="space-y-3">
+        <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <Icon
-              size={18}
-              className="mt-0.5 flex-shrink-0 text-slate-400 dark:text-slate-500"
-              aria-hidden
-            />
-            <div>
-              <p className="text-xs uppercase tracking-wider text-slate-500">{article}</p>
-              <h3 className="text-base font-semibold tracking-tight">{title}</h3>
+            <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-bg-sunken">
+              <Icon size={18} strokeWidth={1.5} className="text-text-secondary" aria-hidden />
+            </div>
+            <div className="space-y-0.5">
+              <p className="eyebrow">{article}</p>
+              <h3 className="font-display text-lg font-semibold tracking-tight text-text-primary">
+                {title}
+              </h3>
             </div>
           </div>
           <ComplianceStatusBadge status={status} />
         </div>
-        <p className="text-xs text-slate-500">
+        <p className="text-sm text-text-secondary">
           {count} signed event{count === 1 ? "" : "s"} of type{" "}
-          <code className="rounded bg-slate-100 px-1 dark:bg-slate-800">{eventType}</code> on
-          the chain
+          <code className="code-chip">{eventType}</code> on the chain
         </p>
         {latest && (
           <Link
             to={`/events/${latest.hash}`}
-            className="block text-xs text-accent hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:text-brand-900"
+            onClick={(e) => e.stopPropagation()}
           >
             View latest event →
           </Link>

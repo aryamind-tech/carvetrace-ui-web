@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { api } from "@/api/client";
 import Card from "@/components/ui/Card";
+import PageHeader from "@/components/ui/PageHeader";
 import VerdictBadge from "@/components/ui/VerdictBadge";
 import { Upload } from "lucide-react";
 import type { VerifyResultDto } from "@/api/types";
@@ -27,7 +28,11 @@ export default function Verify() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Verify</h1>
+      <PageHeader
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Verify" }]}
+        title="Verify external file"
+        subtitle="Drop a signed CarveTrace artefact — verification runs locally with no external trust. Verdicts include OpenTimestamps Bitcoin-upgrade status when applicable."
+      />
 
       <Card>
         <label

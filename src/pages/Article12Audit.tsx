@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { post } from "@/api/client";
 import Card from "@/components/ui/Card";
+import PageHeader from "@/components/ui/PageHeader";
 import ComplianceStatusBadge from "@/components/ui/ComplianceStatusBadge";
 import ArticleVerdictCard from "@/components/ui/ArticleVerdictCard";
 import type {
@@ -53,13 +54,21 @@ export default function Article12Audit() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-semibold tracking-tight">Run Article 12 audit</h1>
-        <p className="text-sm text-slate-500">
-          Audits each Article 12 obligation over a period of your chain. The result is a signed{" "}
-          <code>Article12CoverageReport</code> the regulator can verify offline.
-        </p>
-      </header>
+      <PageHeader
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "AI Compliance", href: "/ai-compliance" },
+          { label: "Article 12 audit" },
+        ]}
+        title="Run Article 12 audit"
+        subtitle={
+          <>
+            Audits each Article 12 obligation over a period of your chain. The
+            result is a signed <code className="code-chip">Article12CoverageReport</code>{" "}
+            the regulator can verify offline.
+          </>
+        }
+      />
 
       {audit.data ? (
         <ResultsView result={audit.data} onReset={() => audit.reset()} />

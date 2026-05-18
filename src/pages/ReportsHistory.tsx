@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { get } from "@/api/client";
 import Card from "@/components/ui/Card";
+import PageHeader from "@/components/ui/PageHeader";
 import HashDisplay from "@/components/ui/HashDisplay";
 import CryptoProofPanel from "@/components/ui/CryptoProofPanel";
 import type { ReportJobDto } from "@/api/types";
@@ -54,17 +55,20 @@ export default function ReportsHistory() {
 
   return (
     <div className="space-y-6">
-      <header className="flex items-end justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Reports history</h1>
-          <p className="text-sm text-slate-500">
-            Search and re-verify every report the server has tracked.
-          </p>
-        </div>
-        <Link to="/reports" className="btn-primary">
-          Generate new report
-        </Link>
-      </header>
+      <PageHeader
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Reports", href: "/reports" },
+          { label: "History" },
+        ]}
+        title="Reports history"
+        subtitle="Search and re-verify every report the server has tracked."
+        actions={
+          <Link to="/reports" className="btn-primary">
+            Generate new report
+          </Link>
+        }
+      />
 
       <Card title="Filters">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-4">

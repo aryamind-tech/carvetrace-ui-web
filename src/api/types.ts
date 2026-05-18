@@ -105,7 +105,14 @@ export interface AnchorDto {
   chainHeadAtAnchor: string;
   tsaProvider: string;
   ageSeconds: number;
-  status: "VALID" | "EXPIRED" | "UNVERIFIED";
+  status: "VALID" | "EXPIRED" | "UNVERIFIED" | "JUST_ANCHORED";
+  // v0.3 CARVETRACE.OTS.COMPLETE_ROUNDTRIP — populated only for OpenTimestamps anchors
+  // whose partial proof has been upgraded into a Bitcoin block. 0 / "" for RFC 3161
+  // anchors and for OTS anchors still PENDING. See docs/opentimestamps-guide.md.
+  btcBlockHeight: number;
+  btcBlockHash: string;
+  btcBlockTimeUnix: number;
+  otsUpgradeStatus: string;
 }
 
 export interface IntegrityResultDto {
