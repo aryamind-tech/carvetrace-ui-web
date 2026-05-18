@@ -1,7 +1,19 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import {
+  Cpu,
+  Database,
+  Activity,
+  User,
+  Lock,
+  Fingerprint,
+  FileText,
+  Inbox,
+  type LucideIcon,
+} from "lucide-react";
 import { get } from "@/api/client";
 import Card from "@/components/ui/Card";
+import CopyableCommand from "@/components/ui/CopyableCommand";
 import HashDisplay from "@/components/ui/HashDisplay";
 import ComplianceStatusBadge, {
   type ComplianceStatus,
@@ -76,6 +88,7 @@ export default function AiCompliance() {
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         <ObligationCard
+          Icon={Cpu}
           article="Article 12.1 + Annex IV §1"
           title="Latest model registered"
           eventType="ai.model.registration"
@@ -83,6 +96,7 @@ export default function AiCompliance() {
           latest={latestByType["ai.model.registration"]}
         />
         <ObligationCard
+          Icon={Database}
           article="Annex IV §2"
           title="Latest dataset referenced"
           eventType="ai.dataset.reference"
@@ -90,6 +104,7 @@ export default function AiCompliance() {
           latest={latestByType["ai.dataset.reference"]}
         />
         <ObligationCard
+          Icon={Activity}
           article="Article 15"
           title="Latest bias monitoring"
           eventType="ai.bias.monitoring"
@@ -97,6 +112,7 @@ export default function AiCompliance() {
           latest={latestByType["ai.bias.monitoring"]}
         />
         <ObligationCard
+          Icon={User}
           article="Article 12.2(a)"
           title="Latest AI session"
           eventType="ai.session.started"
@@ -104,6 +120,7 @@ export default function AiCompliance() {
           latest={latestByType["ai.session.started"]}
         />
         <ObligationCard
+          Icon={Lock}
           article="Article 12.3"
           title="Active retention policy"
           eventType="lifecycle.retention.policy.declaration"
@@ -111,6 +128,7 @@ export default function AiCompliance() {
           latest={latestByType["lifecycle.retention.policy.declaration"]}
         />
         <ObligationCard
+          Icon={Fingerprint}
           article="Article 12.2(c) + 12.4"
           title="Latest biometric match"
           eventType="ai.biometric.match"
@@ -126,10 +144,13 @@ export default function AiCompliance() {
         </Link>
       }>
         {!latestReport && (
-          <p className="text-sm text-slate-500">
-            No audit reports generated yet. Run an Article 12 audit to produce a signed
-            Article12CoverageReport.
-          </p>
+          <div className="flex flex-col items-center gap-2 py-4 text-center">
+            <FileText size={28} className="text-slate-300 dark:text-slate-600" />
+            <p className="text-sm text-slate-500">
+              No audit reports generated yet. Run an Article 12 audit to produce a signed
+              Article12CoverageReport.
+            </p>
+          </div>
         )}
         {latestReport && (
           <dl className="space-y-2 text-sm">
@@ -163,13 +184,14 @@ export default function AiCompliance() {
       >
         {recent.isLoading && <p className="text-slate-500 text-sm">Loading…</p>}
         {recent.data && recentAiAct.length === 0 && (
-          <p className="text-slate-500 text-sm">
-            No AI Act events recorded yet. Get started by registering your first model via the{" "}
-            <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">
-              carvetrace model-register
-            </code>{" "}
-            CLI.
-          </p>
+          <div className="flex flex-col items-center gap-2 py-4 text-center">
+            <Inbox size={28} className="text-slate-300 dark:text-slate-600" />
+            <p className="text-sm text-slate-500">
+              No AI Act events recorded yet. Get started by registering your first model
+              via the CLI:
+            </p>
+            <CopyableCommand command="carvetrace model-register" />
+          </div>
         )}
         {recentAiAct.length > 0 && (
           <ul className="space-y-1 text-sm">
@@ -197,6 +219,7 @@ export default function AiCompliance() {
 }
 
 interface ObligationProps {
+  Icon: LucideIcon;
   article: string;
   title: string;
   eventType: string;
@@ -206,6 +229,7 @@ interface ObligationProps {
 }
 
 function ObligationCard({
+  Icon,
   article,
   title,
   eventType,
@@ -219,9 +243,16 @@ function ObligationCard({
     <Card>
       <div className="space-y-2">
         <div className="flex items-start justify-between gap-2">
-          <div>
-            <p className="text-xs uppercase tracking-wider text-slate-500">{article}</p>
-            <h3 className="text-sm font-semibold">{title}</h3>
+          <div className="flex items-start gap-3">
+            <Icon
+              size={18}
+              className="mt-0.5 flex-shrink-0 text-slate-400 dark:text-slate-500"
+              aria-hidden
+            />
+            <div>
+              <p className="text-xs uppercase tracking-wider text-slate-500">{article}</p>
+              <h3 className="text-base font-semibold tracking-tight">{title}</h3>
+            </div>
           </div>
           <ComplianceStatusBadge status={status} />
         </div>

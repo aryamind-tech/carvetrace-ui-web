@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "react-router-dom";
 import { CheckCircle2, AlertCircle, UserCircle2 } from "lucide-react";
-import { get } from "@/api/client";
+import { api } from "@/api/client";
 import { useCurrentUser } from "@/contexts/AuthContext";
 
 interface HealthDto {
@@ -11,7 +11,8 @@ interface HealthDto {
 function useServerHealth() {
   return useQuery({
     queryKey: ["health"],
-    queryFn: () => get<HealthDto>("/../actuator/health"),
+    queryFn: async () =>
+      (await api.get<HealthDto>("/actuator/health", { baseURL: "" })).data,
     refetchInterval: 30_000,
     retry: 1,
   });

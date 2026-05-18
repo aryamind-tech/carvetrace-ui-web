@@ -5,15 +5,17 @@ export default {
   theme: {
     extend: {
       colors: {
-        // CarveTrace palette per work-order Default decisions #3.
+        // Brand-aligned accent — emerald family matches the CarveTrace logo
+        // green. Swapped from blue at the v0.3 polish pass so buttons / focus
+        // rings / links read as the product, not generic enterprise dashboards.
         accent: {
-          DEFAULT: "#1E40AF",
-          50: "#EFF6FF",
-          100: "#DBEAFE",
-          500: "#3B82F6",
-          600: "#2563EB",
-          700: "#1D4ED8",
-          900: "#1E3A8A",
+          DEFAULT: "#059669",
+          50: "#ECFDF5",
+          100: "#D1FAE5",
+          500: "#10B981",
+          600: "#059669",
+          700: "#047857",
+          900: "#064E3B",
         },
         verdict: {
           verified: "#059669",

@@ -7,10 +7,13 @@ interface Props {
   tooltip?: string;
 }
 
+// v0.3 polish — GAP moves from pale rose to amber. Pale red on white had poor
+// contrast and read as "error", not "missing"; amber signals "attention needed"
+// without alarming an operator who expects a fresh-start gap.
 const STYLES: Record<ComplianceStatus, string> = {
-  COVERED: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-100",
-  PARTIAL: "bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-100",
-  GAP: "bg-rose-100 text-rose-700 dark:bg-rose-900 dark:text-rose-100",
+  COVERED: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-100",
+  PARTIAL: "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-100",
+  GAP: "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-100",
   UNKNOWN: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200",
 };
 

@@ -2,15 +2,13 @@ import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard,
   List,
-  FileCheck,
-  GitCompare,
   FileText,
-  Search,
   Clock,
   Settings as SettingsIcon,
   ShieldCheck,
 } from "lucide-react";
 import clsx from "clsx";
+import pkg from "../../../package.json";
 
 interface NavItem {
   to: string;
@@ -27,9 +25,6 @@ const NAV: NavItem[] = [
   { to: "/reports", label: "Reports", Icon: FileText },
   { to: "/reports/history", label: "Reports history", Icon: FileText },
   { to: "/anchoring", label: "TSA anchoring", Icon: Clock },
-  { to: "/verify", label: "Verify", Icon: FileCheck },
-  { to: "/reconcile", label: "Reconcile", Icon: GitCompare },
-  { to: "/prove-event", label: "Prove event", Icon: Search },
   { to: "/settings", label: "Settings", Icon: SettingsIcon },
 ];
 
@@ -61,7 +56,7 @@ export default function Sidebar() {
         ))}
       </nav>
       <div className="mt-auto px-2 text-xs text-slate-500 dark:text-slate-500">
-        CarveTrace v0.2.2
+        CarveTrace v{pkg.version}
       </div>
     </aside>
   );
