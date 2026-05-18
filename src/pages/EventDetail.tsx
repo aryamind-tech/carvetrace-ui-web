@@ -1,12 +1,15 @@
 import { useParams, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { get } from "@/api/client";
 import Card from "@/components/ui/Card";
 import HashDisplay from "@/components/ui/HashDisplay";
+import CryptoProofPanel from "@/components/ui/CryptoProofPanel";
 import type { EventDetailDto } from "@/api/types";
 
 export default function EventDetail() {
   const { hash } = useParams<{ hash: string }>();
+  const [copied, setCopied] = useState(false);
   const event = useQuery({
     queryKey: ["events", hash],
     queryFn: () => get<EventDetailDto>(`/events/${hash}`),
@@ -18,6 +21,12 @@ export default function EventDetail() {
     return <p className="text-sm text-rose-600">Could not load event {hash}.</p>;
   if (!event.data) return null;
   const e = event.data;
+
+  const copyHash = async () => {
+    await navigator.clipboard.writeText(e.hash);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
 
   return (
     <div className="space-y-6">
@@ -31,27 +40,41 @@ export default function EventDetail() {
         <p className="text-sm text-slate-500">{e.eventType ?? "no type"}</p>
       </div>
 
-      <Card title="Identity">
+      <Card title="Business data">
         <dl className="space-y-2 text-sm">
-          <Row label="Hash"><HashDisplay value={e.hash} truncate={20} /></Row>
-          <Row label="Parent"><HashDisplay value={e.parentHash} truncate={20} /></Row>
-          <Row label="HLC">{new Date(e.hlc).toISOString()} ({e.hlc})</Row>
-          <Row label="Schema hash"><HashDisplay value={e.schemaHash} /></Row>
-          <Row label="Producer key fingerprint">
-            <HashDisplay value={e.producerKeyFingerprint} />
+          <Row label="Event type">{e.eventType ?? "—"}</Row>
+          <Row label="HLC">
+            {new Date(e.hlc).toISOString()} ({e.hlc})
           </Row>
-          <Row label="Signature (truncated)">
-            <HashDisplay value={e.signature} truncate={16} />
+          <Row label="Schema hash">
+            <HashDisplay value={e.schemaHash} />
           </Row>
         </dl>
       </Card>
 
+      <CryptoProofPanel
+        eventHash={e.hash}
+        parentHash={e.parentHash}
+        nextHash={e.nextHash}
+        producerKeyFingerprint={e.producerKeyFingerprint}
+        signature={e.signature}
+        preAnchorUtc={e.preAnchorUtc}
+        preAnchorHlc={e.preAnchorHlc}
+        postAnchorUtc={e.postAnchorUtc}
+        postAnchorHlc={e.postAnchorHlc}
+        signatureValid={e.signatureValid}
+        chainPositionValid={e.chainPositionValid}
+      />
+
       {e.intendedAfter.length > 0 && (
-        <Card title="Intended after (causal links)">
-          <ul className="space-y-1">
+        <Card title="Related events (causal links)">
+          <ul className="space-y-1 text-sm">
             {e.intendedAfter.map((h) => (
               <li key={h}>
-                <Link to={`/events/${h}`}>
+                <Link
+                  to={`/events/${h}`}
+                  className="text-accent hover:underline"
+                >
                   <HashDisplay value={h} truncate={20} />
                 </Link>
               </li>
@@ -70,11 +93,33 @@ export default function EventDetail() {
         )}
       </Card>
 
-      <div className="flex gap-3">
-        <Link to={`/prove-event?hash=${e.hash}`} className="btn-primary">
-          Prove this event
-        </Link>
-      </div>
+      <Card title="Actions">
+        <div className="flex flex-wrap gap-2">
+          <Link to={`/prove-event?hash=${e.hash}`} className="btn-primary">
+            Generate spotlight proof
+          </Link>
+          <button
+            type="button"
+            onClick={() => event.refetch()}
+            className="btn-ghost"
+          >
+            Re-verify cryptographically
+          </button>
+          <button type="button" onClick={copyHash} className="btn-ghost">
+            {copied ? "Copied!" : "Copy event hash"}
+          </button>
+          {e.parentHash && e.parentHash !== "0".repeat(64) && (
+            <Link to={`/events/${e.parentHash}`} className="btn-ghost">
+              ← Parent event
+            </Link>
+          )}
+          {e.nextHash && (
+            <Link to={`/events/${e.nextHash}`} className="btn-ghost">
+              Next event →
+            </Link>
+          )}
+        </div>
+      </Card>
     </div>
   );
 }
@@ -82,7 +127,9 @@ export default function EventDetail() {
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-2">
-      <dt className="min-w-[180px] text-slate-500 dark:text-slate-400">{label}</dt>
+      <dt className="min-w-[180px] text-slate-500 dark:text-slate-400">
+        {label}
+      </dt>
       <dd className="text-right">{children}</dd>
     </div>
   );

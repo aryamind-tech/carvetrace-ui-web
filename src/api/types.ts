@@ -34,6 +34,53 @@ export interface EventDetailDto extends EventSummaryDto {
   payloadBytes?: string; // base64 or hex
   payloadHex?: string;
   intendedAfter: string[]; // hashes
+  // CARVETRACE.UI.PROD_GRADE_ESSENTIAL F1 — crypto-visible fields
+  nextHash?: string;
+  preAnchorHlc?: number;
+  preAnchorUtc?: string;
+  postAnchorHlc?: number;
+  postAnchorUtc?: string;
+  signatureValid?: boolean | null;
+  chainPositionValid?: boolean | null;
+}
+
+// F2 + F3 types
+export interface ArticleVerdictDto {
+  articleReference: string;
+  verdict: "COVERED" | "PARTIAL" | "GAP" | "NOT_APPLICABLE";
+  mechanism: string;
+  eventsCount: number;
+  recommendation: string;
+  evidenceEventHashes: string[];
+}
+
+export interface Article12AuditResultDto {
+  canonicalHash: string;
+  reportType: string;
+  overallStatus: "COVERED" | "PARTIAL" | "GAP";
+  articlesCovered: number;
+  articlesTotal: number;
+  articleVerdicts: ArticleVerdictDto[];
+  downloadUrl: string;
+}
+
+export interface Article12AuditRequestDto {
+  fromHlc: number;
+  toHlc: number;
+  articles: string[]; // ["all"] or specific
+  format: "pdf" | "html" | "md" | "json";
+  tsaAnchorNow: boolean;
+}
+
+export interface ReportJobDto {
+  jobId: string;
+  status: "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED";
+  format: string;
+  sizeBytes?: number;
+  downloadUrl: string;
+  submittedAtEpochMs: number;
+  completedAtEpochMs?: number;
+  message?: string;
 }
 
 export interface PageResultDto<T> {

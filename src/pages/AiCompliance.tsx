@@ -2,25 +2,26 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { get } from "@/api/client";
 import Card from "@/components/ui/Card";
+import HashDisplay from "@/components/ui/HashDisplay";
 import ComplianceStatusBadge, {
   type ComplianceStatus,
 } from "@/components/ui/ComplianceStatusBadge";
-import type { ChainStatsDto, EventSummaryDto, PageResultDto } from "@/api/types";
+import type {
+  ChainStatsDto,
+  EventSummaryDto,
+  PageResultDto,
+  ReportJobDto,
+} from "@/api/types";
 
 /**
- * CARVETRACE.UI.AI_ACT_INTEGRATION — Article 12 compliance hub. The single
- * entry-point a compliance officer needs : status of each Article 12 obligation,
- * quick actions for the most common workflows, recent AI Act event activity.
+ * CARVETRACE.UI.PROD_GRADE_ESSENTIAL Phase 7 — Article 12 compliance hub, refactored.
  *
- * Status mapping (derived from chain stats — does NOT yet call dedicated
- * /ai-act/coverage endpoints, those are part of the backend follow-up) :
- *   - ModelRegistration > 0 → 12.1 / Annex IV §1 COVERED
- *   - DatasetReference  > 0 → Annex IV §2 COVERED
- *   - BiasMonitoring    > 0 → 12.1 (Accuracy & Robustness) COVERED
- *   - AiSessionStarted  > 0 → 12.2(a) PARTIAL (operator-identification
- *     depth requires per-event audit, deferred)
- *   - RetentionPolicy*  > 0 → 12.3 COVERED
- *   - BiometricMatch    > 0 → 12.2(c) / 12.4 COVERED (when biometric in use)
+ * Architectural rule : every info on this page must be attributable to a signed event in
+ * the chain or a signed report. No live-calculated stats that exist only in the UI.
+ *
+ * Cards are organised by Article 12 obligation. Each card points at the SIGNED ARTEFACT
+ * (event hash or report canonical hash) that proves the obligation is satisfied, not at a
+ * computed percentage.
  */
 export default function AiCompliance() {
   const stats = useQuery({
@@ -30,12 +31,23 @@ export default function AiCompliance() {
   });
   const recent = useQuery({
     queryKey: ["events", "recent-ai-act"],
-    queryFn: () => get<PageResultDto<EventSummaryDto>>("/events", { limit: 10 }),
+    queryFn: () => get<PageResultDto<EventSummaryDto>>("/events", { limit: 20 }),
+    retry: false,
+  });
+  const reportsHistory = useQuery({
+    queryKey: ["reports", "history-for-hub"],
+    queryFn: () => get<ReportJobDto[]>("/reports/history"),
     retry: false,
   });
 
-  const cov = deriveCoverage(stats.data?.eventsByType ?? {});
-  const recentAiAct = (recent.data?.items ?? []).filter((e) => isAiActEventType(e.eventType));
+  const eventsByType = stats.data?.eventsByType ?? {};
+  const recentAiAct = (recent.data?.items ?? []).filter((e) =>
+    isAiActEventType(e.eventType),
+  );
+  const latestReport = (reportsHistory.data ?? [])
+    .slice()
+    .sort((a, b) => b.submittedAtEpochMs - a.submittedAtEpochMs)[0];
+  const latestByType = latestEventByType(recent.data?.items ?? []);
 
   return (
     <div className="space-y-6">
@@ -43,80 +55,102 @@ export default function AiCompliance() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">AI Act compliance</h1>
           <p className="text-sm text-slate-500">
-            Article 12 coverage status, quick actions, and recent AI Act event activity.
+            Every status below is attributable to a signed event or signed report on the chain.
           </p>
         </div>
       </header>
 
+      <Card title="Quick actions">
+        <div className="flex flex-wrap gap-2 text-sm">
+          <Link to="/ai-compliance/audit" className="btn-primary">
+            Run Article 12 audit
+          </Link>
+          <Link to="/reports" className="btn-ghost">
+            Generate Annex IV supplement
+          </Link>
+          <Link to="/reports/history" className="btn-ghost">
+            View all reports
+          </Link>
+        </div>
+      </Card>
+
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         <ObligationCard
           article="Article 12.1 + Annex IV §1"
-          title="Model registration"
-          status={cov.modelRegistration}
-          detail={`${stats.data?.eventsByType?.["ai.model.registration"] ?? 0} ModelRegistrationEvent(s) on chain`}
+          title="Latest model registered"
+          eventType="ai.model.registration"
+          count={eventsByType["ai.model.registration"] ?? 0}
+          latest={latestByType["ai.model.registration"]}
         />
         <ObligationCard
           article="Annex IV §2"
-          title="Dataset governance"
-          status={cov.datasetReference}
-          detail={`${stats.data?.eventsByType?.["ai.dataset.reference"] ?? 0} DatasetReferenceEvent(s) on chain`}
+          title="Latest dataset referenced"
+          eventType="ai.dataset.reference"
+          count={eventsByType["ai.dataset.reference"] ?? 0}
+          latest={latestByType["ai.dataset.reference"]}
         />
         <ObligationCard
           article="Article 15"
-          title="Bias monitoring"
-          status={cov.biasMonitoring}
-          detail={`${stats.data?.eventsByType?.["ai.bias.monitoring"] ?? 0} BiasMonitoringEvent(s) on chain`}
+          title="Latest bias monitoring"
+          eventType="ai.bias.monitoring"
+          count={eventsByType["ai.bias.monitoring"] ?? 0}
+          latest={latestByType["ai.bias.monitoring"]}
         />
         <ObligationCard
           article="Article 12.2(a)"
-          title="Sessions + operator identification"
-          status={cov.sessions}
-          detail={`${stats.data?.eventsByType?.["ai.session.started"] ?? 0} session(s) recorded — per-event operator audit deferred to backend follow-up`}
+          title="Latest AI session"
+          eventType="ai.session.started"
+          count={eventsByType["ai.session.started"] ?? 0}
+          latest={latestByType["ai.session.started"]}
         />
         <ObligationCard
           article="Article 12.3"
-          title="Retention enforcement"
-          status={cov.retention}
-          detail={`${(stats.data?.eventsByType?.["lifecycle.retention.policy.declaration"] ?? 0)} policy declaration(s)`}
+          title="Active retention policy"
+          eventType="lifecycle.retention.policy.declaration"
+          count={eventsByType["lifecycle.retention.policy.declaration"] ?? 0}
+          latest={latestByType["lifecycle.retention.policy.declaration"]}
         />
         <ObligationCard
           article="Article 12.2(c) + 12.4"
-          title="Biometric matches"
-          status={cov.biometric}
-          detail={`${stats.data?.eventsByType?.["ai.biometric.match"] ?? 0} BiometricMatchEvent(s) on chain (hidden if 0 — biometric is opt-in)`}
+          title="Latest biometric match"
+          eventType="ai.biometric.match"
+          count={eventsByType["ai.biometric.match"] ?? 0}
+          latest={latestByType["ai.biometric.match"]}
+          hideWhenEmpty
         />
       </div>
 
-      <Card title="Quick actions">
-        <div className="flex flex-wrap gap-2 text-sm">
-          <Link to="/reports" className="btn-primary">
-            Generate Annex IV supplement
-          </Link>
-          <a
-            className="btn-ghost"
-            href="https://github.com/aryamind-tech/carvetrace/blob/main/docs/ai-act-events.md"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Register model (CLI guide)
-          </a>
-          <a
-            className="btn-ghost"
-            href="https://github.com/aryamind-tech/carvetrace/blob/main/docs/article-12-3-retention.md"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Configure retention (CLI guide)
-          </a>
-          <a
-            className="btn-ghost"
-            href="https://github.com/aryamind-tech/carvetrace/blob/main/docs/article-12-2a-operator-identification.md"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Operator audit (CLI guide)
-          </a>
-        </div>
+      <Card title="Latest Article 12 audit" action={
+        <Link to="/ai-compliance/audit" className="text-xs text-accent hover:underline">
+          Run new audit
+        </Link>
+      }>
+        {!latestReport && (
+          <p className="text-sm text-slate-500">
+            No audit reports generated yet. Run an Article 12 audit to produce a signed
+            Article12CoverageReport.
+          </p>
+        )}
+        {latestReport && (
+          <dl className="space-y-2 text-sm">
+            <Row label="Job ID">
+              <HashDisplay value={latestReport.jobId} truncate={16} />
+            </Row>
+            <Row label="Status">{latestReport.status}</Row>
+            <Row label="Format">{latestReport.format}</Row>
+            <Row label="Submitted">
+              {new Date(latestReport.submittedAtEpochMs).toISOString()}
+            </Row>
+            <Row label="Action">
+              <a
+                href={`/api/v1${latestReport.downloadUrl}`}
+                className="text-xs text-accent hover:underline"
+              >
+                Download
+              </a>
+            </Row>
+          </dl>
+        )}
       </Card>
 
       <Card
@@ -139,7 +173,7 @@ export default function AiCompliance() {
         )}
         {recentAiAct.length > 0 && (
           <ul className="space-y-1 text-sm">
-            {recentAiAct.map((e) => (
+            {recentAiAct.slice(0, 10).map((e) => (
               <li
                 key={e.hash}
                 className="flex items-center justify-between border-b border-slate-100 py-1 last:border-0 dark:border-slate-800"
@@ -165,11 +199,22 @@ export default function AiCompliance() {
 interface ObligationProps {
   article: string;
   title: string;
-  status: ComplianceStatus;
-  detail: string;
+  eventType: string;
+  count: number;
+  latest?: EventSummaryDto;
+  hideWhenEmpty?: boolean;
 }
 
-function ObligationCard({ article, title, status, detail }: ObligationProps) {
+function ObligationCard({
+  article,
+  title,
+  eventType,
+  count,
+  latest,
+  hideWhenEmpty,
+}: ObligationProps) {
+  if (hideWhenEmpty && count === 0) return null;
+  const status: ComplianceStatus = count > 0 ? "COVERED" : "GAP";
   return (
     <Card>
       <div className="space-y-2">
@@ -180,33 +225,48 @@ function ObligationCard({ article, title, status, detail }: ObligationProps) {
           </div>
           <ComplianceStatusBadge status={status} />
         </div>
-        <p className="text-xs text-slate-500">{detail}</p>
+        <p className="text-xs text-slate-500">
+          {count} signed event{count === 1 ? "" : "s"} of type{" "}
+          <code className="rounded bg-slate-100 px-1 dark:bg-slate-800">{eventType}</code> on
+          the chain
+        </p>
+        {latest && (
+          <Link
+            to={`/events/${latest.hash}`}
+            className="block text-xs text-accent hover:underline"
+          >
+            View latest event →
+          </Link>
+        )}
       </div>
     </Card>
   );
 }
 
-interface Coverage {
-  modelRegistration: ComplianceStatus;
-  datasetReference: ComplianceStatus;
-  biasMonitoring: ComplianceStatus;
-  sessions: ComplianceStatus;
-  retention: ComplianceStatus;
-  biometric: ComplianceStatus;
+function Row({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <dt className="text-slate-500 dark:text-slate-400">{label}</dt>
+      <dd className="font-mono text-xs">{children}</dd>
+    </div>
+  );
 }
 
-function deriveCoverage(eventsByType: Record<string, number>): Coverage {
-  const count = (k: string) => eventsByType[k] ?? 0;
-  return {
-    modelRegistration: count("ai.model.registration") > 0 ? "COVERED" : "GAP",
-    datasetReference: count("ai.dataset.reference") > 0 ? "COVERED" : "GAP",
-    biasMonitoring: count("ai.bias.monitoring") > 0 ? "COVERED" : "GAP",
-    sessions: count("ai.session.started") > 0 ? "PARTIAL" : "GAP",
-    retention:
-      count("lifecycle.retention.policy.declaration") > 0 ? "COVERED" : "GAP",
-    biometric:
-      count("ai.biometric.match") > 0 ? "COVERED" : "UNKNOWN",
-  };
+function latestEventByType(items: EventSummaryDto[]): Record<string, EventSummaryDto> {
+  const byType: Record<string, EventSummaryDto> = {};
+  for (const e of items) {
+    if (!e.eventType) continue;
+    if (!byType[e.eventType] || e.seq > byType[e.eventType].seq) {
+      byType[e.eventType] = e;
+    }
+  }
+  return byType;
 }
 
 const AI_ACT_PREFIXES = ["ai.", "lifecycle.retention."] as const;

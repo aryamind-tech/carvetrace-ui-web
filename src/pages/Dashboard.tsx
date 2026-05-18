@@ -70,17 +70,28 @@ export default function Dashboard() {
           {status.error && <p className="text-rose-600 text-sm">Server unreachable.</p>}
           {status.data && (
             <dl className="space-y-2 text-sm">
-              <Row label="Producer">{status.data.producerId}</Row>
-              <Row label="Shard">{status.data.shardId}</Row>
-              <Row label="Sequence">{status.data.currentSeq}</Row>
-              <Row label="Head">
-                <HashDisplay value={status.data.currentHead} />
+              <Row label="Latest event">
+                <HashDisplay value={status.data.currentHead} truncate={16} />
               </Row>
-              <Row label="Size">
-                {(status.data.chainSizeBytes / 1024).toFixed(1)} KiB
+              {status.data.lastEventHlc > 0 && (
+                <Row label="Emitted">
+                  {new Date(status.data.lastEventHlc).toISOString()}
+                </Row>
+              )}
+              <Row label="Action">
+                <Link
+                  to={`/events/${status.data.currentHead}`}
+                  className="text-xs text-accent hover:underline"
+                >
+                  Open event detail →
+                </Link>
               </Row>
             </dl>
           )}
+          {/*
+            CARVETRACE.UI.PROD_GRADE_ESSENTIAL Phase 8 — producer / shard / sequence /
+            size moved to Settings → System info (pure tech, no compliance value).
+          */}
         </Card>
 
         <Card title="Latest anchor">

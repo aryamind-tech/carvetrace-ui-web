@@ -23,7 +23,7 @@ describe("AiCompliance hub", () => {
     vi.restoreAllMocks();
   });
 
-  it("renders all six obligation cards", async () => {
+  it("renders Article 12 obligation cards by signed-artefact (post Phase 7 refonte)", async () => {
     vi.spyOn(apiClient, "get").mockResolvedValue({
       totalEvents: 0,
       eventsByType: {},
@@ -31,12 +31,14 @@ describe("AiCompliance hub", () => {
     } as never);
     renderPage();
     expect(await screen.findByText(/AI Act compliance/i)).toBeInTheDocument();
-    expect(screen.getByText(/Model registration/i)).toBeInTheDocument();
-    expect(screen.getByText(/Dataset governance/i)).toBeInTheDocument();
-    expect(screen.getByText(/Bias monitoring/i)).toBeInTheDocument();
-    expect(screen.getByText(/Sessions \+ operator identification/i)).toBeInTheDocument();
-    expect(screen.getByText(/Retention enforcement/i)).toBeInTheDocument();
-    expect(screen.getByText(/Biometric matches/i)).toBeInTheDocument();
+    expect(screen.getByText(/Latest model registered/i)).toBeInTheDocument();
+    expect(screen.getByText(/Latest dataset referenced/i)).toBeInTheDocument();
+    expect(screen.getByText(/Latest bias monitoring/i)).toBeInTheDocument();
+    expect(screen.getByText(/Latest AI session/i)).toBeInTheDocument();
+    expect(screen.getByText(/Active retention policy/i)).toBeInTheDocument();
+    // Quick actions point at signed-artefact workflows
+    expect(screen.getByText(/Run Article 12 audit/i)).toBeInTheDocument();
+    expect(screen.getByText(/View all reports/i)).toBeInTheDocument();
   });
 
   it("shows GAP badges when no AI Act events present", async () => {
@@ -65,6 +67,9 @@ describe("AiCompliance hub", () => {
           },
         };
       }
+      if (typeof path === "string" && path.startsWith("/reports/history")) {
+        return [];
+      }
       return { items: [], hasMore: false };
     }) as never);
     renderPage();
@@ -75,16 +80,19 @@ describe("AiCompliance hub", () => {
     });
   });
 
-  it("shows empty-state hint when no recent AI Act events", async () => {
-    vi.spyOn(apiClient, "get").mockResolvedValue({
-      items: [],
-      hasMore: false,
-      totalEvents: 0,
-      eventsByType: {},
-    } as never);
+  it("shows empty-state hint when no recent AI Act events + no audits", async () => {
+    vi.spyOn(apiClient, "get").mockImplementation((async (path: string) => {
+      if (typeof path === "string" && path.startsWith("/reports/history")) {
+        return [];
+      }
+      return { items: [], hasMore: false, totalEvents: 0, eventsByType: {} };
+    }) as never);
     renderPage();
     expect(
       await screen.findByText(/No AI Act events recorded yet/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/No audit reports generated yet/i),
     ).toBeInTheDocument();
   });
 });
