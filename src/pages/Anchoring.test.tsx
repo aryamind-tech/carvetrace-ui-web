@@ -76,10 +76,10 @@ describe("Anchoring (Timestamping) page", () => {
     ] as never);
     renderAnchoring();
     await waitFor(() =>
-      expect(screen.getByText(/Last anchor submitted/i)).toBeInTheDocument(),
+      // Compact Stat tiles renamed in the density pass — "Last anchor" + "Last BTC block".
+      expect(screen.getByText(/Last anchor/i)).toBeInTheDocument(),
     );
-    // Block reference renders both as a link (in the headline) and in the detail
-    // table — both occurrences are acceptable, we just confirm the data landed.
+    expect(screen.getByText(/Last BTC block/i)).toBeInTheDocument();
     expect(screen.getAllByText(/#800000/).length).toBeGreaterThan(0);
   });
 });

@@ -73,6 +73,22 @@ export default {
           warning: "#92400e",
           failed: "#991b1b",
         },
+        // CARVETRACE.UI.COLOR_DENSITY_TYPOGRAPHY — semantic icon tokens.
+        // Apply via `text-icon-*` on Lucide icons. Saturation deliberately
+        // tuned to the 500/600 scale so the result reads "premium" not
+        // "rainbow". Repeat each colour by semantic meaning across the app
+        // — never randomise.
+        icon: {
+          bitcoin: "#f59e0b",  // amber-500 — Bitcoin / external anchoring
+          crypto: "#7c3aed",   // violet-600 — signing / attestation / cryptography
+          brand: "#16a34a",    // green-600 — AI compliance / shield
+          info: "#3b82f6",     // blue-500 — events / data / inputs
+          archive: "#6366f1",  // indigo-500 — archive / retention / fingerprint
+          neutral: "#71717a",  // zinc-500 — settings / non-semantic chrome
+          success: "#16a34a",  // green-600 (= brand)
+          warning: "#f59e0b",  // amber-500 (= bitcoin)
+          danger: "#dc2626",   // red-600
+        },
       },
       fontFamily: {
         sans: [
@@ -102,6 +118,22 @@ export default {
         "tighter-2": "-0.04em",        // display headings
         tighter: "-0.025em",           // h2 / strong titles
         "wider-uppercase": "0.08em",   // ALL CAPS labels
+      },
+      // CARVETRACE.UI.COLOR_DENSITY_TYPOGRAPHY — explicit hierarchy tokens.
+      // Six body sizes + four title sizes give every page a visible
+      // hierarchy without "everything looks the same" syndrome. Line-heights
+      // stay generous (1.5-1.6 ratio) — density compression must not break
+      // readability.
+      fontSize: {
+        eyebrow: ["11px", { lineHeight: "14px", letterSpacing: "0.08em" }],
+        caption: ["12px", { lineHeight: "16px" }],
+        "body-sm": ["13px", { lineHeight: "20px" }],
+        body: ["14px", { lineHeight: "22px" }],
+        "body-lg": ["15px", { lineHeight: "24px" }],
+        "title-card": ["15px", { lineHeight: "22px", letterSpacing: "-0.01em" }],
+        "title-section": ["18px", { lineHeight: "26px", letterSpacing: "-0.015em" }],
+        "title-page": ["28px", { lineHeight: "36px", letterSpacing: "-0.025em" }],
+        "title-display": ["32px", { lineHeight: "40px", letterSpacing: "-0.03em" }],
       },
       borderRadius: {
         sm: "4px",

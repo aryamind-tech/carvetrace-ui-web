@@ -34,7 +34,7 @@ export default function EventDetail() {
         <Link to="/events" className="text-sm text-slate-500 hover:underline">
           ← All events
         </Link>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight">
+        <h1 className="mt-1 text-title-page font-bold">
           Event seq {e.seq}
         </h1>
         <p className="text-sm text-slate-500">{e.eventType ?? "no type"}</p>

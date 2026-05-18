@@ -12,10 +12,16 @@ interface Props {
 }
 
 /**
- * CARVETRACE.UI.PREMIUM_POLISH Phase 6 — premium empty state.
+ * CARVETRACE.UI.COLOR_DENSITY_TYPOGRAPHY — full-page empty state.
  *
- * Used wherever a list / card has nothing to render yet. Pairs a
- * subtle iconography hint with a 2-line message and an optional CTA.
+ * Used at the "this whole section has no data" level. Pair a subtle
+ * iconography hint with a 2-line message and an optional CTA. Total
+ * vertical footprint ~120-150 px ; for *inline-in-card* sparse data
+ * use {@link ./CompactEmptyState.tsx} instead (~40-60 px).
+ *
+ * Empty-state icons stay deliberately understated (ink-tertiary, 60 %
+ * opacity, 18 px in a 32 px circle) — loud colored empty states read
+ * as "alarm", not "we're ready for your data".
  */
 export default function EmptyState({
   Icon,
@@ -27,19 +33,17 @@ export default function EmptyState({
   return (
     <div
       className={
-        "flex flex-col items-center gap-3 px-6 py-10 text-center " +
+        "flex flex-col items-center gap-2 px-6 py-6 text-center " +
         (className ?? "")
       }
     >
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-sunken">
-        <Icon size={28} className="text-ink-tertiary" strokeWidth={1.5} />
+      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-sunken">
+        <Icon size={18} className="text-ink-tertiary opacity-70" strokeWidth={1.5} />
       </div>
-      <div className="space-y-1">
-        <p className="font-display text-sm font-semibold text-ink-primary">
-          {title}
-        </p>
+      <div className="space-y-0.5">
+        <p className="text-title-card font-semibold text-ink-primary">{title}</p>
         {description && (
-          <p className="max-w-sm text-sm text-ink-secondary">{description}</p>
+          <p className="max-w-sm text-body-sm text-ink-secondary">{description}</p>
         )}
       </div>
       {action && <div className="mt-2">{action}</div>}

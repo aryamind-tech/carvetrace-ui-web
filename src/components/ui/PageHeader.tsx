@@ -31,7 +31,7 @@ export default function PageHeader({
         {breadcrumbs && breadcrumbs.length > 0 && (
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider-uppercase text-ink-tertiary"
+            className="flex items-center gap-1.5 font-mono text-eyebrow uppercase text-ink-tertiary"
           >
             {breadcrumbs.map((c, i) => (
               <span key={i} className="flex items-center gap-1.5">
@@ -49,11 +49,11 @@ export default function PageHeader({
             ))}
           </nav>
         )}
-        <h1 className="font-display text-3xl font-semibold tracking-tighter-2 text-ink-primary">
+        <h1 className="font-display text-title-page font-bold text-ink-primary">
           {title}
         </h1>
         {subtitle && (
-          <p className="max-w-2xl text-sm leading-relaxed text-ink-secondary">
+          <p className="max-w-2xl text-body-sm text-ink-secondary">
             {subtitle}
           </p>
         )}

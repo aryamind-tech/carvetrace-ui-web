@@ -102,6 +102,8 @@ export default function AiCompliance() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         <ObligationCard
           Icon={Cpu}
+          iconClass="text-icon-info"
+          iconBgClass="bg-blue-50"
           article="Article 12.1 + Annex IV §1"
           title="Latest model registered"
           eventType="ai.model.registration"
@@ -110,6 +112,8 @@ export default function AiCompliance() {
         />
         <ObligationCard
           Icon={Database}
+          iconClass="text-icon-info"
+          iconBgClass="bg-blue-50"
           article="Annex IV §2"
           title="Latest dataset referenced"
           eventType="ai.dataset.reference"
@@ -118,6 +122,8 @@ export default function AiCompliance() {
         />
         <ObligationCard
           Icon={Activity}
+          iconClass="text-icon-crypto"
+          iconBgClass="bg-violet-50"
           article="Article 15"
           title="Latest bias monitoring"
           eventType="ai.bias.monitoring"
@@ -126,6 +132,8 @@ export default function AiCompliance() {
         />
         <ObligationCard
           Icon={User}
+          iconClass="text-icon-neutral"
+          iconBgClass="bg-zinc-100"
           article="Article 12.2(a)"
           title="Latest AI session"
           eventType="ai.session.started"
@@ -134,6 +142,8 @@ export default function AiCompliance() {
         />
         <ObligationCard
           Icon={Lock}
+          iconClass="text-icon-warning"
+          iconBgClass="bg-amber-50"
           article="Article 12.3"
           title="Active retention policy"
           eventType="lifecycle.retention.policy.declaration"
@@ -142,6 +152,8 @@ export default function AiCompliance() {
         />
         <ObligationCard
           Icon={Fingerprint}
+          iconClass="text-icon-archive"
+          iconBgClass="bg-indigo-50"
           article="Article 12.2(c) + 12.4"
           title="Latest biometric match"
           eventType="ai.biometric.match"
@@ -239,6 +251,10 @@ export default function AiCompliance() {
 
 interface ObligationProps {
   Icon: LucideIcon;
+  /** CARVETRACE.UI.COLOR_DENSITY_TYPOGRAPHY — `text-icon-*` for the glyph. */
+  iconClass: string;
+  /** Tinted background circle behind the icon (e.g. `bg-amber-50`). */
+  iconBgClass: string;
   article: string;
   title: string;
   eventType: string;
@@ -249,6 +265,8 @@ interface ObligationProps {
 
 function ObligationCard({
   Icon,
+  iconClass,
+  iconBgClass,
   article,
   title,
   eventType,
@@ -268,19 +286,21 @@ function ObligationCard({
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-surface-sunken">
-              <Icon size={18} strokeWidth={1.5} className="text-ink-secondary" aria-hidden />
+            <div
+              className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full ${iconBgClass}`}
+            >
+              <Icon size={18} strokeWidth={1.5} className={iconClass} aria-hidden />
             </div>
             <div className="space-y-0.5">
               <p className="eyebrow">{article}</p>
-              <h3 className="font-display text-lg font-semibold tracking-tight text-ink-primary">
+              <h3 className="font-display text-title-card font-semibold tracking-tight text-ink-primary">
                 {title}
               </h3>
             </div>
           </div>
           <ComplianceStatusBadge status={status} />
         </div>
-        <p className="text-sm text-ink-secondary">
+        <p className="text-body-sm text-ink-secondary">
           {count} signed event{count === 1 ? "" : "s"} of type{" "}
           <code className="code-chip">{eventType}</code> on the chain
         </p>

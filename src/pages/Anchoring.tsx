@@ -6,7 +6,7 @@ import Card from "@/components/ui/Card";
 import HashDisplay from "@/components/ui/HashDisplay";
 import PageHeader from "@/components/ui/PageHeader";
 import StatusBadge from "@/components/ui/StatusBadge";
-import EmptyState from "@/components/ui/EmptyState";
+import CompactEmptyState from "@/components/ui/CompactEmptyState";
 import type { AnchorDto } from "@/api/types";
 import { formatDistanceToNow } from "date-fns";
 
@@ -48,78 +48,79 @@ export default function Anchoring() {
 
       {/* ----- Section 1 — Bitcoin Anchoring (Continuous) ----- */}
       <Card title="Bitcoin Anchoring (continuous)" variant="elevated">
-        <div className="flex items-start gap-3 pb-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-sunken">
-            <Bitcoin size={20} className="text-ink-tertiary" strokeWidth={1.5} />
+        <div className="mb-4 flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-50">
+            <Bitcoin size={20} className="text-icon-bitcoin" strokeWidth={1.5} />
           </div>
           <div className="flex-1">
-            <p className="text-sm text-ink-primary">
+            <p className="text-body font-semibold text-ink-primary">
               Anchoring to Bitcoin every hour via OpenTimestamps.
             </p>
-            <p className="mt-1 text-xs text-ink-secondary">
-              Purpose : long-term forensic permanence + counter-measure against
-              infrastructure compromise. The Bitcoin chain is verifiable by anyone — even
-              if every CarveTrace artefact is later destroyed.
+            <p className="mt-0.5 text-body-sm text-ink-secondary">
+              Long-term forensic permanence + counter-measure against infrastructure
+              compromise.
             </p>
           </div>
         </div>
 
         {list.isLoading && (
-          <p className="text-sm text-ink-tertiary">Loading anchor history…</p>
+          <p className="text-body-sm text-ink-tertiary">Loading anchor history…</p>
         )}
 
         {!list.isLoading && otsAnchors.length === 0 && (
-          <EmptyState
+          <CompactEmptyState
             Icon={Bitcoin}
+            iconClass="text-icon-bitcoin"
             title="No Bitcoin anchors yet"
-            description={
-              <>
-                The hourly OTS scheduler submits the current chain head to the
-                OpenTimestamps calendars on each tick. First confirmation lands
-                ~1–6 hours after the first anchor submission.
-              </>
-            }
+            body="Hourly scheduler will submit the current chain head on its next tick. First confirmation lands ~1–6 h afterwards."
           />
         )}
 
         {otsAnchors.length > 0 && (
-          <dl className="grid grid-cols-1 gap-3 text-sm md:grid-cols-2">
-            <KeyValue label="Last anchor submitted">
-              {latestOts
-                ? `${formatDistanceToNow(new Date(latestOts.anchorTimeHlc), { addSuffix: true })} — covered chain head ${shortHash(latestOts.chainHeadAtAnchor)}`
-                : "—"}
-            </KeyValue>
-            <KeyValue label="Last Bitcoin confirmation">
-              {latestBtcConfirmed ? (
-                <span>
-                  Block{" "}
-                  <a
-                    href={`https://blockstream.info/block/${latestBtcConfirmed.btcBlockHash}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-accent hover:underline"
-                  >
-                    #{latestBtcConfirmed.btcBlockHeight}
-                  </a>{" "}
-                  at {new Date(latestBtcConfirmed.btcBlockTimeUnix * 1000).toISOString()}
-                </span>
-              ) : (
-                <span className="text-ink-tertiary">
-                  awaiting first confirmation (~1–6h after first anchor)
-                </span>
-              )}
-            </KeyValue>
-            <KeyValue label="Pending Bitcoin confirmation">
-              <span className={pendingBtc > 0 ? "text-amber-700 dark:text-amber-300" : ""}>
-                {pendingBtc}
-              </span>
-            </KeyValue>
-            <KeyValue label="Coverage">
-              {coverageFrom && coverageTo
-                ? `${new Date(coverageFrom).toISOString()} → ${new Date(coverageTo).toISOString()}`
-                : "—"}
-            </KeyValue>
-          </dl>
+          <div className="grid grid-cols-2 gap-3 rounded-md bg-surface-sunken/60 p-3 md:grid-cols-4">
+            <Stat
+              label="Last anchor"
+              value={
+                latestOts
+                  ? formatDistanceToNow(new Date(latestOts.anchorTimeHlc), { addSuffix: true })
+                  : "—"
+              }
+              hint={latestOts ? shortHash(latestOts.chainHeadAtAnchor) : undefined}
+            />
+            <Stat
+              label="Last BTC block"
+              value={
+                latestBtcConfirmed
+                  ? `#${latestBtcConfirmed.btcBlockHeight}`
+                  : "pending"
+              }
+              hint={
+                latestBtcConfirmed
+                  ? new Date(latestBtcConfirmed.btcBlockTimeUnix * 1000)
+                      .toISOString()
+                      .slice(0, 10)
+                  : "~1–6 h after submission"
+              }
+              hintLink={
+                latestBtcConfirmed
+                  ? `https://blockstream.info/block/${latestBtcConfirmed.btcBlockHash}`
+                  : undefined
+              }
+            />
+            <Stat
+              label="Pending BTC"
+              value={String(pendingBtc)}
+              tone={pendingBtc > 0 ? "warning" : undefined}
+            />
+            <Stat
+              label="Coverage"
+              value={
+                coverageFrom && coverageTo
+                  ? `${new Date(coverageFrom).toISOString().slice(0, 10)} → ${new Date(coverageTo).toISOString().slice(0, 10)}`
+                  : "—"
+              }
+            />
+          </div>
         )}
 
         {otsAnchors.length > 0 && (
@@ -169,51 +170,46 @@ export default function Anchoring() {
 
       {/* ----- Section 2 — Report Timestamping (On-Demand) ----- */}
       <Card title="Report Timestamping (on report generation)" variant="elevated">
-        <div className="flex items-start gap-3 pb-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-sunken">
-            <FileSignature size={20} className="text-ink-tertiary" strokeWidth={1.5} />
+        <div className="mb-4 flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-50">
+            <FileSignature size={20} className="text-icon-crypto" strokeWidth={1.5} />
           </div>
           <div className="flex-1">
-            <p className="text-sm text-ink-primary">
-              Every CanonicalReport you generate is automatically timestamped by an
-              RFC 3161 Time-Stamping Authority (eIDAS-qualified when configured with an
-              eIDAS-listed TSP).
+            <p className="text-body font-semibold text-ink-primary">
+              Every CanonicalReport is timestamped by an RFC 3161 TSA at generation time.
             </p>
-            <p className="mt-1 text-xs text-ink-secondary">
-              Purpose : immediate, legally-recognized timestamp on each report exiting the
-              system. Failure aborts the report — production reports MUST carry a TSA
-              timestamp (the <code className="code-chip">--allow-no-tsa</code> escape hatch
-              is documented as dev/test-only).
+            <p className="mt-0.5 text-body-sm text-ink-secondary">
+              Immediate legal proof (eIDAS-qualified when paired with an eIDAS-listed TSP).
+              Failure aborts the report ; <code className="code-chip">--allow-no-tsa</code>
+              {" "}is dev/test only.
             </p>
           </div>
         </div>
 
-        <dl className="grid grid-cols-1 gap-3 text-sm md:grid-cols-2">
-          <KeyValue label="Default providers">
-            <span className="font-mono text-xs">
-              DigiCert + Sectigo (failover)
-            </span>
-          </KeyValue>
-          <KeyValue label="Per-report override">
-            <code className="code-chip">--tsa-provider-url &lt;url&gt;[,&lt;url&gt;...]</code>
-          </KeyValue>
-        </dl>
+        <div className="grid grid-cols-2 gap-3 rounded-md bg-surface-sunken/60 p-3">
+          <Stat label="Default providers" value="DigiCert + Sectigo" hint="failover" />
+          <Stat
+            label="Per-report override"
+            value="--tsa-provider-url"
+            hint="<url>[,<url>...]"
+          />
+        </div>
 
-        <div className="mt-4 rounded-md border border-edge-subtle bg-surface-sunken p-3 text-xs text-ink-secondary">
-          <ShieldCheck size={14} className="-mt-0.5 mr-1 inline-block text-ink-tertiary" />
-          The two mechanisms are complementary. Bitcoin anchoring is permanent but takes
-          hours to confirm. TSA timestamps are immediate but depend on a third-party
-          provider remaining reachable. Together you get both immediate legal proof and
-          long-term forensic permanence.
+        <div className="mt-3 flex items-start gap-2 rounded-md border border-edge-subtle bg-surface-sunken px-3 py-2 text-caption text-ink-secondary">
+          <ShieldCheck size={14} className="mt-0.5 shrink-0 text-icon-success" />
+          <span>
+            The two mechanisms are complementary : Bitcoin anchoring is permanent but
+            takes hours ; TSA is immediate but depends on a third-party endpoint.
+          </span>
         </div>
 
         {rfc3161Anchors.length > 0 && (
           <div className="mt-4">
-            <p className="mb-2 text-sm font-medium text-ink-primary">
+            <p className="mb-2 text-body-sm font-medium text-ink-primary">
               Recent RFC 3161 anchors embedded in reports
             </p>
-            <table className="w-full text-sm">
-              <thead className="text-left text-xs uppercase tracking-wider-uppercase text-ink-tertiary">
+            <table className="w-full text-body-sm">
+              <thead className="text-left text-eyebrow uppercase text-ink-tertiary">
                 <tr>
                   <th className="pb-2 font-medium">When</th>
                   <th className="pb-2 font-medium">Provider</th>
@@ -230,7 +226,7 @@ export default function Anchoring() {
                     <td className="py-2 text-ink-secondary">
                       {new Date(a.anchorTimeHlc).toLocaleString()}
                     </td>
-                    <td className="py-2 font-mono text-xs">{a.tsaProvider}</td>
+                    <td className="py-2 font-mono text-caption">{a.tsaProvider}</td>
                     <td className="py-2">
                       <HashDisplay value={a.chainHeadAtAnchor} />
                     </td>
@@ -244,7 +240,7 @@ export default function Anchoring() {
                 ))}
               </tbody>
             </table>
-            <p className="mt-3 text-xs text-ink-tertiary">
+            <p className="mt-3 text-caption text-ink-tertiary">
               See the{" "}
               <Link to="/reports" className="text-accent hover:underline">
                 Reports page
@@ -258,13 +254,46 @@ export default function Anchoring() {
   );
 }
 
-function KeyValue({ label, children }: { label: string; children: React.ReactNode }) {
+/**
+ * Compact stat tile used in the two on-demand grids above. Eyebrow label,
+ * monospaced value, optional hint underneath. Tone="warning" tints the
+ * value amber when something needs attention (e.g. pending Bitcoin
+ * confirmations > 0).
+ */
+function Stat({
+  label,
+  value,
+  hint,
+  hintLink,
+  tone,
+}: {
+  label: string;
+  value: string;
+  hint?: string;
+  hintLink?: string;
+  tone?: "warning";
+}) {
+  const valueClass =
+    tone === "warning"
+      ? "text-body font-semibold text-amber-700"
+      : "text-body font-semibold text-ink-primary";
   return (
-    <div className="space-y-1">
-      <dt className="font-mono text-[11px] font-semibold uppercase tracking-wider-uppercase text-ink-tertiary">
-        {label}
-      </dt>
-      <dd className="text-ink-primary">{children}</dd>
+    <div className="space-y-0.5">
+      <p className="text-eyebrow font-semibold uppercase text-ink-tertiary">{label}</p>
+      <p className={valueClass}>{value}</p>
+      {hint &&
+        (hintLink ? (
+          <a
+            href={hintLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-caption text-accent hover:underline"
+          >
+            {hint}
+          </a>
+        ) : (
+          <p className="text-caption text-ink-tertiary">{hint}</p>
+        ))}
     </div>
   );
 }

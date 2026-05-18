@@ -20,15 +20,15 @@
     font-feature-settings: "cv02", "cv03", "cv04", "cv11"; /* Inter v4 alts */
   }
 
-  /* Typography hierarchy (Phase 1) */
+  /* Typography hierarchy — CARVETRACE.UI.COLOR_DENSITY_TYPOGRAPHY tokens. */
   h1 {
-    @apply font-display text-3xl font-semibold tracking-tighter-2 text-ink-primary;
+    @apply font-display text-title-page font-bold text-ink-primary;
   }
   h2 {
-    @apply font-display text-2xl font-semibold tracking-tighter text-ink-primary;
+    @apply font-display text-title-section font-semibold text-ink-primary;
   }
   h3 {
-    @apply font-display text-lg font-semibold tracking-tight text-ink-primary;
+    @apply font-display text-title-card font-semibold text-ink-primary;
   }
 
   code,
@@ -97,14 +97,13 @@
 
   /* ----- Section eyebrow label (Phase 7) ----------------------- */
   .eyebrow {
-    @apply font-mono text-[11px] font-semibold uppercase
-           tracking-wider-uppercase text-ink-tertiary;
+    @apply font-mono text-eyebrow font-semibold uppercase text-ink-tertiary;
   }
 
   /* ----- Inline code chip (event-type code in cards) ----------- */
   .code-chip {
     @apply rounded-sm bg-surface-sunken px-1.5 py-0.5
-           font-mono text-[12px] text-ink-secondary;
+           font-mono text-caption text-ink-secondary;
   }
 
   /* ----- Skeleton loader (Phase 9) ----------------------------- */

@@ -26,7 +26,7 @@ export default function ReconcileResult() {
     <div className="space-y-6">
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Reconcile result</h1>
+          <h1 className="text-title-page font-bold">Reconcile result</h1>
           <p className="font-mono text-xs text-slate-500">{j.jobId}</p>
         </div>
         <VerdictBadge verdict={j.result?.verdict ?? j.status} size="lg" />
@@ -102,8 +102,8 @@ export default function ReconcileResult() {
 function Stat({ label, value }: { label: string; value: number | string }) {
   return (
     <div>
-      <dt className="text-xs text-slate-500">{label}</dt>
-      <dd className="text-2xl font-semibold tracking-tight">{value}</dd>
+      <dt className="text-eyebrow uppercase text-ink-tertiary">{label}</dt>
+      <dd className="text-title-section font-semibold text-ink-primary">{value}</dd>
     </div>
   );
 }

@@ -80,7 +80,7 @@ export default function Reconcile() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Reconcile</h1>
+      <h1 className="text-title-page font-bold">Reconcile</h1>
 
       <ol className="flex gap-1">
         {STEPS.map((s, i) => (

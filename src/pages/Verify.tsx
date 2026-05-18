@@ -49,15 +49,15 @@ export default function Verify() {
             if (f) handleFile(f);
           }}
           className={[
-            "flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed py-16 transition-colors",
+            "flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed py-10 transition-colors",
             drag
               ? "border-accent bg-accent-50 dark:bg-accent/10"
               : "border-slate-300 bg-slate-50 dark:border-slate-700 dark:bg-slate-900",
           ].join(" ")}
         >
-          <Upload size={32} className="text-slate-400" />
-          <strong className="mt-3 text-base">Drop a CarveTrace artefact</strong>
-          <p className="text-sm text-slate-500">
+          <Upload size={28} className="text-icon-info" strokeWidth={1.5} />
+          <strong className="mt-2 text-title-card font-semibold">Drop a CarveTrace artefact</strong>
+          <p className="text-body-sm text-slate-500">
             PDF / HTML / Markdown / JSON / .ctp — verification runs entirely on the local server.
           </p>
           <button

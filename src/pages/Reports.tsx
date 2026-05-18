@@ -92,7 +92,7 @@ export default function Reports() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Reports</h1>
+      <h1 className="text-title-page font-bold">Reports</h1>
 
       <Card title="Generate a periodic audit report">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">

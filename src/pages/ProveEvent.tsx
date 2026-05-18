@@ -52,7 +52,7 @@ export default function ProveEvent() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Prove event</h1>
+      <h1 className="text-title-page font-bold">Prove event</h1>
 
       <Card title="Generate a single-event spotlight proof">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-12">

@@ -16,6 +16,10 @@ interface NavItem {
   label: string;
   Icon: typeof LayoutDashboard;
   end?: boolean;
+  /** CARVETRACE.UI.COLOR_DENSITY_TYPOGRAPHY — semantic colour for the
+   * icon (`text-icon-*`). Icon keeps this colour whether active or not,
+   * so the section is recognisable by its glyph even when not selected. */
+  iconClass: string;
 }
 
 interface NavGroup {
@@ -36,25 +40,25 @@ const GROUPS: NavGroup[] = [
   {
     label: "Overview",
     items: [
-      { to: "/", label: "Dashboard", Icon: LayoutDashboard, end: true },
-      { to: "/ai-compliance", label: "AI compliance", Icon: ShieldCheck },
+      { to: "/", label: "Dashboard", Icon: LayoutDashboard, end: true, iconClass: "text-icon-neutral" },
+      { to: "/ai-compliance", label: "AI compliance", Icon: ShieldCheck, iconClass: "text-icon-brand" },
     ],
   },
   {
     label: "Evidence",
     items: [
-      { to: "/events", label: "Events", Icon: ListChecks },
-      { to: "/reports", label: "Reports", Icon: FileText },
-      { to: "/reports/history", label: "Reports history", Icon: HistoryIcon },
+      { to: "/events", label: "Events", Icon: ListChecks, iconClass: "text-icon-info" },
+      { to: "/reports", label: "Reports", Icon: FileText, iconClass: "text-icon-neutral" },
+      { to: "/reports/history", label: "Reports history", Icon: HistoryIcon, iconClass: "text-icon-neutral" },
     ],
   },
   {
     label: "Infrastructure",
-    items: [{ to: "/anchoring", label: "TSA anchoring", Icon: Anchor }],
+    items: [{ to: "/anchoring", label: "Timestamping", Icon: Anchor, iconClass: "text-icon-archive" }],
   },
   {
     label: "Admin",
-    items: [{ to: "/settings", label: "Settings", Icon: SettingsIcon }],
+    items: [{ to: "/settings", label: "Settings", Icon: SettingsIcon, iconClass: "text-icon-neutral" }],
   },
 ];
 
@@ -81,16 +85,16 @@ export default function Sidebar() {
               {group.label}
             </p>
             <div className="space-y-0.5">
-              {group.items.map(({ to, label, Icon, end }) => (
+              {group.items.map(({ to, label, Icon, end, iconClass }) => (
                 <NavLink
                   key={to}
                   to={to}
                   end={end}
                   className={({ isActive }) =>
                     clsx(
-                      "group relative flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm transition-all duration-150",
+                      "group relative flex items-center gap-2.5 rounded-md px-2 py-1.5 text-body-sm transition-all duration-150",
                       isActive
-                        ? "bg-gradient-to-r from-brand-50 to-brand-50/60 font-semibold text-brand-700"
+                        ? "bg-brand-50 font-semibold text-brand-700"
                         : "font-medium text-ink-secondary hover:bg-surface-sunken hover:text-ink-primary",
                     )
                   }
@@ -106,7 +110,8 @@ export default function Sidebar() {
                       <Icon
                         size={16}
                         className={clsx(
-                          isActive ? "text-brand-600" : "text-ink-tertiary",
+                          iconClass,
+                          "transition-colors duration-150 group-hover:brightness-110",
                         )}
                       />
                       {label}
