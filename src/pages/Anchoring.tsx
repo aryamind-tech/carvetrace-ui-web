@@ -1,250 +1,275 @@
-import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { get, post } from "@/api/client";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+import { Bitcoin, FileSignature, ShieldCheck } from "lucide-react";
+import { get } from "@/api/client";
 import Card from "@/components/ui/Card";
 import HashDisplay from "@/components/ui/HashDisplay";
-import VerdictBadge from "@/components/ui/VerdictBadge";
+import PageHeader from "@/components/ui/PageHeader";
+import StatusBadge from "@/components/ui/StatusBadge";
+import EmptyState from "@/components/ui/EmptyState";
 import type { AnchorDto } from "@/api/types";
 import { formatDistanceToNow } from "date-fns";
-import { useCanPerform } from "@/contexts/AuthContext";
 
-interface AnchorJobDto {
-  jobId: string;
-  status: string;
-  message: string;
-  result: AnchorDto | null;
-}
-
+/**
+ * ANCHOR_SIMPLIFICATION — Timestamping page.
+ *
+ * Two non-overlapping mechanisms with one section each :
+ *
+ *   1. Bitcoin Anchoring (continuous, hourly, automatic).
+ *   2. Report Timestamping (on-demand, automatic on every CanonicalReport).
+ *
+ * The page presents only what each mechanism produces — no manual triggers,
+ * no scheduler-tuning surface. Both mechanisms are deliberately automatic ;
+ * the operator's control points are configuration files + CLI flags, not UI
+ * buttons.
+ */
 export default function Anchoring() {
-  const canTriggerManual = useCanPerform("trigger_manual_anchor");
-  const qc = useQueryClient();
-  const [expanded, setExpanded] = useState<number | null>(null);
-
   const list = useQuery({
     queryKey: ["anchors", "list"],
     queryFn: () => get<AnchorDto[]>("/anchors"),
     refetchInterval: 10_000,
   });
-  const latest = useQuery({
-    queryKey: ["anchors", "latest"],
-    queryFn: () => get<AnchorDto>("/anchors/latest"),
-    retry: false,
-  });
-  const manual = useMutation({
-    mutationFn: () => post<AnchorJobDto>("/anchors/manual"),
-    onSettled: () => qc.invalidateQueries({ queryKey: ["anchors"] }),
-  });
 
-  const total = list.data?.length ?? 0;
-  const last24h = (list.data ?? []).filter(
-    (a) => Date.now() - a.anchorTimeHlc < 24 * 3600 * 1000,
-  );
-  const successRate24h =
-    last24h.length === 0
-      ? null
-      : Math.round(
-          (last24h.filter((a) => a.status !== "EXPIRED").length / last24h.length) * 100,
-        );
-  const lastAgeSec = latest.data?.ageSeconds ?? null;
-  const ageColor =
-    lastAgeSec == null
-      ? "text-slate-500"
-      : lastAgeSec < 3600
-      ? "text-emerald-600"
-      : lastAgeSec < 21600
-      ? "text-amber-600"
-      : "text-rose-600";
+  const anchors = list.data ?? [];
+  const otsAnchors = anchors.filter((a) => a.tsaProvider.startsWith("OpenTimestamps:"));
+  const rfc3161Anchors = anchors.filter((a) => !a.tsaProvider.startsWith("OpenTimestamps:"));
+  const latestOts = otsAnchors[0];
+  const latestBtcConfirmed = otsAnchors.find((a) => a.btcBlockHeight > 0);
+  const pendingBtc = otsAnchors.filter((a) => a.btcBlockHeight === 0).length;
+  const coverageFrom = otsAnchors.length > 0 ? Math.min(...otsAnchors.map((a) => a.anchorTimeHlc)) : null;
+  const coverageTo = otsAnchors.length > 0 ? Math.max(...otsAnchors.map((a) => a.anchorTimeHlc)) : null;
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight">TSA anchoring</h1>
-        {canTriggerManual && (
-          <button className="btn-primary" onClick={() => manual.mutate()} disabled={manual.isPending}>
-            {manual.isPending ? "Anchoring…" : "Anchor now"}
-          </button>
-        )}
-      </div>
+      <PageHeader
+        title="Timestamping"
+        subtitle="Bitcoin anchoring runs continuously in the background. Every report you generate is automatically timestamped by an RFC 3161 TSA."
+      />
 
-      {manual.data && (
-        <div
-          className={
-            manual.data.status === "DEFERRED" || manual.data.status === "FAILED"
-              ? "rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-900/20 dark:text-amber-300"
-              : "rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-900/20 dark:text-emerald-300"
-          }
-        >
-          <strong>{manual.data.status}.</strong> {manual.data.message}
+      {/* ----- Section 1 — Bitcoin Anchoring (Continuous) ----- */}
+      <Card title="Bitcoin Anchoring (continuous)" variant="elevated">
+        <div className="flex items-start gap-3 pb-4">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-sunken">
+            <Bitcoin size={20} className="text-ink-tertiary" strokeWidth={1.5} />
+          </div>
+          <div className="flex-1">
+            <p className="text-sm text-ink-primary">
+              Anchoring to Bitcoin every hour via OpenTimestamps.
+            </p>
+            <p className="mt-1 text-xs text-ink-secondary">
+              Purpose : long-term forensic permanence + counter-measure against
+              infrastructure compromise. The Bitcoin chain is verifiable by anyone — even
+              if every CarveTrace artefact is later destroyed.
+            </p>
+          </div>
         </div>
-      )}
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-        <Card title="Total anchors">
-          <p className="text-3xl font-semibold">{total}</p>
-        </Card>
-        <Card title="Last anchor">
-          <p className="text-sm text-slate-500">
-            {latest.data ? formatDistanceToNow(new Date(latest.data.anchorTimeHlc), { addSuffix: true }) : "—"}
-          </p>
-        </Card>
-        <Card title="Success rate (24h)">
-          <p className="text-3xl font-semibold">
-            {successRate24h == null ? "—" : `${successRate24h}%`}
-          </p>
-        </Card>
-        <Card title="Time since last">
-          <p className={`text-3xl font-semibold ${ageColor}`}>
-            {lastAgeSec == null
-              ? "—"
-              : lastAgeSec < 60
-              ? `${Math.round(lastAgeSec)}s`
-              : lastAgeSec < 3600
-              ? `${Math.round(lastAgeSec / 60)}m`
-              : lastAgeSec < 86400
-              ? `${Math.round(lastAgeSec / 3600)}h`
-              : `${Math.round(lastAgeSec / 86400)}d`}
-          </p>
-        </Card>
-      </div>
-
-      <Card title="Recent anchors (last 50)">
-        {list.isLoading && <p className="text-sm text-slate-500">Loading…</p>}
-        {list.data && list.data.length === 0 && (
-          <p className="text-sm text-slate-500">
-            No anchors yet. Configure the TSA scheduler in the producer JVM (via{" "}
-            <code className="font-mono">carvetrace-sdk-spring-boot-starter</code>) to start anchoring.
-          </p>
+        {list.isLoading && (
+          <p className="text-sm text-ink-tertiary">Loading anchor history…</p>
         )}
-        {list.data && list.data.length > 0 && (
-          <table className="w-full text-sm">
-            <thead className="text-left text-xs uppercase text-slate-500">
-              <tr>
-                <th className="pb-2 font-medium">When</th>
-                <th className="pb-2 font-medium">Provider</th>
-                <th className="pb-2 font-medium">Anchored head</th>
-                <th className="pb-2 font-medium">Age</th>
-                <th className="pb-2 font-medium">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {list.data.slice(0, 50).map((a, i) => (
-                <ExpandableRow
-                  key={a.anchorTimeHlc}
-                  anchor={a}
-                  expanded={expanded === i}
-                  onToggle={() => setExpanded(expanded === i ? null : i)}
-                />
-              ))}
-            </tbody>
-          </table>
+
+        {!list.isLoading && otsAnchors.length === 0 && (
+          <EmptyState
+            Icon={Bitcoin}
+            title="No Bitcoin anchors yet"
+            description={
+              <>
+                The hourly OTS scheduler submits the current chain head to the
+                OpenTimestamps calendars on each tick. First confirmation lands
+                ~1–6 hours after the first anchor submission.
+              </>
+            }
+          />
+        )}
+
+        {otsAnchors.length > 0 && (
+          <dl className="grid grid-cols-1 gap-3 text-sm md:grid-cols-2">
+            <KeyValue label="Last anchor submitted">
+              {latestOts
+                ? `${formatDistanceToNow(new Date(latestOts.anchorTimeHlc), { addSuffix: true })} — covered chain head ${shortHash(latestOts.chainHeadAtAnchor)}`
+                : "—"}
+            </KeyValue>
+            <KeyValue label="Last Bitcoin confirmation">
+              {latestBtcConfirmed ? (
+                <span>
+                  Block{" "}
+                  <a
+                    href={`https://blockstream.info/block/${latestBtcConfirmed.btcBlockHash}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-accent hover:underline"
+                  >
+                    #{latestBtcConfirmed.btcBlockHeight}
+                  </a>{" "}
+                  at {new Date(latestBtcConfirmed.btcBlockTimeUnix * 1000).toISOString()}
+                </span>
+              ) : (
+                <span className="text-ink-tertiary">
+                  awaiting first confirmation (~1–6h after first anchor)
+                </span>
+              )}
+            </KeyValue>
+            <KeyValue label="Pending Bitcoin confirmation">
+              <span className={pendingBtc > 0 ? "text-amber-700 dark:text-amber-300" : ""}>
+                {pendingBtc}
+              </span>
+            </KeyValue>
+            <KeyValue label="Coverage">
+              {coverageFrom && coverageTo
+                ? `${new Date(coverageFrom).toISOString()} → ${new Date(coverageTo).toISOString()}`
+                : "—"}
+            </KeyValue>
+          </dl>
+        )}
+
+        {otsAnchors.length > 0 && (
+          <details className="mt-4 text-sm">
+            <summary className="cursor-pointer text-ink-secondary hover:text-ink-primary">
+              Show all OTS anchors ({otsAnchors.length})
+            </summary>
+            <table className="mt-2 w-full">
+              <thead className="text-left text-xs uppercase tracking-wider-uppercase text-ink-tertiary">
+                <tr>
+                  <th className="pb-2 font-medium">When</th>
+                  <th className="pb-2 font-medium">Anchored head</th>
+                  <th className="pb-2 font-medium">Bitcoin</th>
+                </tr>
+              </thead>
+              <tbody>
+                {otsAnchors.slice(0, 100).map((a) => (
+                  <tr
+                    key={a.anchorTimeHlc + a.chainHeadAtAnchor}
+                    className="border-t border-edge-subtle"
+                  >
+                    <td className="py-2 text-ink-secondary">
+                      {new Date(a.anchorTimeHlc).toLocaleString()}
+                    </td>
+                    <td className="py-2">
+                      <HashDisplay value={a.chainHeadAtAnchor} />
+                    </td>
+                    <td className="py-2">
+                      {a.btcBlockHeight > 0 ? (
+                        <span className="font-mono text-xs">
+                          #{a.btcBlockHeight} ·{" "}
+                          {new Date(a.btcBlockTimeUnix * 1000).toISOString().slice(0, 10)}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-amber-700 dark:text-amber-300">
+                          pending
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </details>
+        )}
+      </Card>
+
+      {/* ----- Section 2 — Report Timestamping (On-Demand) ----- */}
+      <Card title="Report Timestamping (on report generation)" variant="elevated">
+        <div className="flex items-start gap-3 pb-4">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-sunken">
+            <FileSignature size={20} className="text-ink-tertiary" strokeWidth={1.5} />
+          </div>
+          <div className="flex-1">
+            <p className="text-sm text-ink-primary">
+              Every CanonicalReport you generate is automatically timestamped by an
+              RFC 3161 Time-Stamping Authority (eIDAS-qualified when configured with an
+              eIDAS-listed TSP).
+            </p>
+            <p className="mt-1 text-xs text-ink-secondary">
+              Purpose : immediate, legally-recognized timestamp on each report exiting the
+              system. Failure aborts the report — production reports MUST carry a TSA
+              timestamp (the <code className="code-chip">--allow-no-tsa</code> escape hatch
+              is documented as dev/test-only).
+            </p>
+          </div>
+        </div>
+
+        <dl className="grid grid-cols-1 gap-3 text-sm md:grid-cols-2">
+          <KeyValue label="Default providers">
+            <span className="font-mono text-xs">
+              DigiCert + Sectigo (failover)
+            </span>
+          </KeyValue>
+          <KeyValue label="Per-report override">
+            <code className="code-chip">--tsa-provider-url &lt;url&gt;[,&lt;url&gt;...]</code>
+          </KeyValue>
+        </dl>
+
+        <div className="mt-4 rounded-md border border-edge-subtle bg-surface-sunken p-3 text-xs text-ink-secondary">
+          <ShieldCheck size={14} className="-mt-0.5 mr-1 inline-block text-ink-tertiary" />
+          The two mechanisms are complementary. Bitcoin anchoring is permanent but takes
+          hours to confirm. TSA timestamps are immediate but depend on a third-party
+          provider remaining reachable. Together you get both immediate legal proof and
+          long-term forensic permanence.
+        </div>
+
+        {rfc3161Anchors.length > 0 && (
+          <div className="mt-4">
+            <p className="mb-2 text-sm font-medium text-ink-primary">
+              Recent RFC 3161 anchors embedded in reports
+            </p>
+            <table className="w-full text-sm">
+              <thead className="text-left text-xs uppercase tracking-wider-uppercase text-ink-tertiary">
+                <tr>
+                  <th className="pb-2 font-medium">When</th>
+                  <th className="pb-2 font-medium">Provider</th>
+                  <th className="pb-2 font-medium">Anchored head</th>
+                  <th className="pb-2 font-medium">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rfc3161Anchors.slice(0, 50).map((a) => (
+                  <tr
+                    key={a.anchorTimeHlc + a.chainHeadAtAnchor}
+                    className="border-t border-edge-subtle"
+                  >
+                    <td className="py-2 text-ink-secondary">
+                      {new Date(a.anchorTimeHlc).toLocaleString()}
+                    </td>
+                    <td className="py-2 font-mono text-xs">{a.tsaProvider}</td>
+                    <td className="py-2">
+                      <HashDisplay value={a.chainHeadAtAnchor} />
+                    </td>
+                    <td className="py-2">
+                      <StatusBadge
+                        status={a.status === "VALID" ? "verified" : "pending"}
+                        label={a.status}
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="mt-3 text-xs text-ink-tertiary">
+              See the{" "}
+              <Link to="/reports" className="text-accent hover:underline">
+                Reports page
+              </Link>{" "}
+              for the full list of generated reports and their embedded timestamps.
+            </p>
+          </div>
         )}
       </Card>
     </div>
   );
 }
 
-function ExpandableRow({
-  anchor,
-  expanded,
-  onToggle,
-}: {
-  anchor: AnchorDto;
-  expanded: boolean;
-  onToggle: () => void;
-}) {
+function KeyValue({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <>
-      <tr
-        className="cursor-pointer border-t border-slate-100 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/30"
-        onClick={onToggle}
-      >
-        <td className="py-2 text-slate-500">{new Date(anchor.anchorTimeHlc).toLocaleString()}</td>
-        <td className="py-2">
-          {anchor.tsaProvider.startsWith("OpenTimestamps:") ? (
-            <span title={anchor.tsaProvider}>
-              OpenTimestamps
-              {anchor.btcBlockHeight > 0 ? (
-                <span className="ml-2 inline-block rounded bg-emerald-100 px-1.5 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300">
-                  BTC #{anchor.btcBlockHeight}
-                </span>
-              ) : (
-                <span className="ml-2 inline-block rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
-                  pending
-                </span>
-              )}
-            </span>
-          ) : (
-            anchor.tsaProvider
-          )}
-        </td>
-        <td className="py-2"><HashDisplay value={anchor.chainHeadAtAnchor} /></td>
-        <td className="py-2 text-slate-500">{Math.round(anchor.ageSeconds / 60)}m</td>
-        <td className="py-2"><VerdictBadge verdict={anchor.status === "VALID" ? "VERIFIED" : anchor.status} /></td>
-      </tr>
-      {expanded && (
-        <tr className="border-t border-slate-100 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
-          <td colSpan={5} className="px-4 py-3 text-xs">
-            <dl className="space-y-1">
-              <Row label="Anchor time (HLC ms)">{anchor.anchorTimeHlc}</Row>
-              <Row label="Full anchored head"><code className="font-mono">{anchor.chainHeadAtAnchor}</code></Row>
-              <Row label="TSA provider">{anchor.tsaProvider}</Row>
-              <Row label="Status">{anchor.status}</Row>
-              <Row label="Verification">
-                {anchor.status === "VALID"
-                  ? "OK"
-                  : anchor.status === "EXPIRED"
-                  ? "TSA cert expired"
-                  : "Not verified at scrape time"}
-              </Row>
-              {/* v0.3 CARVETRACE.OTS.COMPLETE_ROUNDTRIP — Bitcoin block reference for
-                  OpenTimestamps anchors. Comes from the signed TsaAnchor proto fields
-                  5-9 ; never computed UI-side. */}
-              {anchor.tsaProvider.startsWith("OpenTimestamps:") &&
-                anchor.btcBlockHeight > 0 && (
-                  <>
-                    <Row label="Bitcoin block">
-                      <a
-                        href={`https://blockstream.info/block/${anchor.btcBlockHash}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-accent hover:underline"
-                      >
-                        #{anchor.btcBlockHeight}
-                      </a>
-                    </Row>
-                    <Row label="Block hash">
-                      <code className="break-all font-mono">{anchor.btcBlockHash}</code>
-                    </Row>
-                    <Row label="Block mined (UTC)">
-                      {new Date(anchor.btcBlockTimeUnix * 1000).toISOString()}
-                    </Row>
-                    <Row label="OTS upgrade status">{anchor.otsUpgradeStatus}</Row>
-                  </>
-                )}
-              {anchor.tsaProvider.startsWith("OpenTimestamps:") &&
-                anchor.btcBlockHeight === 0 && (
-                  <Row label="Bitcoin block">
-                    <span
-                      className="text-amber-700 dark:text-amber-300"
-                      title="OpenTimestamps calendars batch digests into a single Merkle tree and commit the root to Bitcoin every ~1-6 hours. Once the block is mined, the proof can be upgraded via `carvetrace tsa-upgrade-ots` or auto-discovered on the next `carvetrace verify` call."
-                    >
-                      Pending confirmation (~1-6h)
-                    </span>
-                  </Row>
-                )}
-            </dl>
-          </td>
-        </tr>
-      )}
-    </>
+    <div className="space-y-1">
+      <dt className="font-mono text-[11px] font-semibold uppercase tracking-wider-uppercase text-ink-tertiary">
+        {label}
+      </dt>
+      <dd className="text-ink-primary">{children}</dd>
+    </div>
   );
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex justify-between gap-2">
-      <dt className="text-slate-500 dark:text-slate-400">{label}</dt>
-      <dd className="text-right">{children}</dd>
-    </div>
-  );
+function shortHash(hex: string): string {
+  if (hex.length <= 16) return hex;
+  return hex.slice(0, 8) + "…" + hex.slice(-8);
 }

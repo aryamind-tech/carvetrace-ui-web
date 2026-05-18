@@ -9,6 +9,7 @@ import {
   Fingerprint,
   FileText,
   Inbox,
+  FileSearch,
   type LucideIcon,
 } from "lucide-react";
 import { get } from "@/api/client";
@@ -86,6 +87,14 @@ export default function AiCompliance() {
           </Link>
           <Link to="/reports/history" className="btn-ghost">
             View all reports
+          </Link>
+          {/* CARVETRACE.UI.GRADIENT_AND_CLEANUP — Verify migrated from the
+              sidebar admin section to this Quick Action. The /verify route
+              stays directly reachable ; this card is the discoverable entry
+              point and frames Verify as an AI Act compliance tool. */}
+          <Link to="/verify" className="btn-ghost">
+            <FileSearch size={14} className="-ml-0.5" aria-hidden />
+            Verify external file
           </Link>
         </div>
       </Card>

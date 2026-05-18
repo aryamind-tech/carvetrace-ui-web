@@ -6,9 +6,6 @@ import {
   FileText,
   History as HistoryIcon,
   Anchor,
-  FileCheck,
-  GitCompare,
-  Search,
   Settings as SettingsIcon,
 } from "lucide-react";
 import clsx from "clsx";
@@ -27,14 +24,13 @@ interface NavGroup {
 }
 
 /**
- * CARVETRACE.UI.PREMIUM_POLISH Phase 5 — sidebar with grouping.
+ * CARVETRACE.UI.GRADIENT_AND_CLEANUP — sidebar trimmed for v0.3 strategy.
  *
- * Groups : OVERVIEW (Dashboard, AI compliance), EVIDENCE (Events,
- * Reports, Reports history), INFRASTRUCTURE (TSA anchoring), ADMIN
- * (Verify, Reconcile, Prove event, Settings).
- *
- * Per Phase 5 spec : "Run Article 12 audit" entry removed — it's a
- * Quick Action on the AI Compliance hub, not a top-level nav.
+ * Verify, Reconcile, Prove event REMOVED from the sidebar. Their routes
+ * remain accessible by direct URL ; Verify is reached via the
+ * "Verify external file" Quick Action on the AI Compliance hub (tighter
+ * narrative — Verify is an AI Act compliance tool, not a generic admin
+ * function). Reconcile and Prove event are CLI-only forensic paths.
  */
 const GROUPS: NavGroup[] = [
   {
@@ -58,18 +54,13 @@ const GROUPS: NavGroup[] = [
   },
   {
     label: "Admin",
-    items: [
-      { to: "/verify", label: "Verify", Icon: FileCheck },
-      { to: "/reconcile", label: "Reconcile", Icon: GitCompare },
-      { to: "/prove-event", label: "Prove event", Icon: Search },
-      { to: "/settings", label: "Settings", Icon: SettingsIcon },
-    ],
+    items: [{ to: "/settings", label: "Settings", Icon: SettingsIcon }],
   },
 ];
 
 export default function Sidebar() {
   return (
-    <aside className="flex w-60 flex-shrink-0 flex-col border-r border-edge-subtle bg-surface-raised px-3 py-5">
+    <aside className="flex w-60 flex-shrink-0 flex-col border-r border-edge-subtle/80 bg-gradient-to-b from-white to-zinc-50/80 px-3 py-5">
       {/* Logo + wordmark */}
       <div className="mb-6 flex items-center gap-2.5 px-2">
         <img src="/favicon.svg" alt="" width={26} height={26} />
@@ -99,7 +90,7 @@ export default function Sidebar() {
                     clsx(
                       "group relative flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm transition-all duration-150",
                       isActive
-                        ? "bg-brand-50 font-semibold text-brand-700"
+                        ? "bg-gradient-to-r from-brand-50 to-brand-50/60 font-semibold text-brand-700"
                         : "font-medium text-ink-secondary hover:bg-surface-sunken hover:text-ink-primary",
                     )
                   }

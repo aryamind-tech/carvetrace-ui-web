@@ -27,8 +27,8 @@ function mockGet(integrity: object) {
     if (path === "/chain/status") {
       return Promise.reject(new Error("no chain in this test")) as never;
     }
-    if (path === "/anchors/latest") {
-      return Promise.reject(new Error("no anchor in this test")) as never;
+    if (path === "/anchors" || path === "/anchors/latest") {
+      return Promise.resolve([]) as never;
     }
     return Promise.resolve({ items: [], hasMore: false }) as never;
   });

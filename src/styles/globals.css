@@ -59,21 +59,25 @@
            hover:border-edge hover:shadow-card-default;
   }
 
-  /* ----- Cards (Phase 3) --------------------------------------- */
+  /* ----- Cards (Phase 3 + GRADIENT_AND_CLEANUP) ---------------- */
+  /* Background swapped from flat bg-surface-raised to subtle vertical
+     gradient (bg-card-default / bg-card-elevated, defined in
+     tailwind.config.js). Border + shadow unchanged ; transition-shadow
+     added so hover states feel intentional, not laggy. */
   .card {
-    @apply rounded-lg border border-edge-subtle bg-surface-raised
-           shadow-card-default;
+    @apply rounded-lg border border-edge-subtle/80 bg-card-default
+           shadow-card-default transition-shadow duration-200;
   }
   .card-padded {
     @apply card p-5;
   }
   .card-interactive {
-    @apply card cursor-pointer transition-all duration-200
+    @apply card cursor-pointer
            hover:-translate-y-px hover:border-edge hover:shadow-card-hover;
   }
   .card-elevated {
-    @apply rounded-xl border border-edge-subtle bg-surface-raised
-           shadow-card-elevated;
+    @apply rounded-xl border border-edge-subtle bg-card-elevated
+           shadow-card-elevated transition-shadow duration-200;
   }
 
   /* ----- Legacy badges (Phase 4 introduces StatusBadge React comp) ---- */

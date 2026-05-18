@@ -41,11 +41,14 @@ export default {
           700: "#15803d",
           900: "#14532d",
         },
-        // Semantic — used by StatusBadge + status icons
+        // Semantic — used by StatusBadge + status icons.
+        // GAP retuned 2026-05-18 (GRADIENT_AND_CLEANUP) : bg moved from
+        // amber-100 (#fef3c7) to amber-50 (#fffbeb) for a softer surface ;
+        // ring on the StatusBadge picks up the contrast.
         semantic: {
           "covered-bg": "#d1fae5",
           "covered-fg": "#065f46",
-          "gap-bg": "#fef3c7",
+          "gap-bg": "#fffbeb",
           "gap-fg": "#92400e",
           "pending-bg": "#dbeafe",
           "pending-fg": "#1e40af",
@@ -115,6 +118,23 @@ export default {
           "0 4px 6px rgb(24 24 27 / 0.05), 0 2px 4px rgb(24 24 27 / 0.03)",
         "card-elevated":
           "0 4px 6px -1px rgb(24 24 27 / 0.05), 0 2px 4px -2px rgb(24 24 27 / 0.03)",
+      },
+      backgroundImage: {
+        // CARVETRACE.UI.GRADIENT_AND_CLEANUP — subtle mesh + card gradients.
+        // Reference targets : Datadog APM, Linear, Vercel. Three radial
+        // brand-green tints + a diagonal zinc base, layered. Static, no
+        // animation. All colours respect the emerald brand palette.
+        "app-bg": `
+          radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.04) 0px, transparent 50%),
+          radial-gradient(at 100% 0%, rgba(34, 197, 94, 0.03) 0px, transparent 50%),
+          radial-gradient(at 50% 100%, rgba(132, 204, 22, 0.02) 0px, transparent 50%),
+          linear-gradient(135deg, #fafafa 0%, #f4f4f5 50%, #fafafa 100%)
+        `,
+        // Standard card : near-white top, subtle zinc tint at bottom.
+        "card-default": "linear-gradient(180deg, #ffffff 0%, #fafafa 100%)",
+        // Elevated card (status cards on AI Compliance hub) : whiter, even subtler.
+        "card-elevated":
+          "linear-gradient(180deg, #ffffff 0%, rgba(250, 250, 250, 0.5) 100%)",
       },
       keyframes: {
         "fade-in": {

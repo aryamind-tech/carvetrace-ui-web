@@ -13,7 +13,6 @@ import type {
   IntegrityResultDto,
   OutboxIntegrityStatsDto,
   PublisherStatusDto,
-  TsaSchedulerStatusDto,
 } from "@/api/types";
 import { formatDistanceToNow } from "date-fns";
 
@@ -31,11 +30,17 @@ export default function Dashboard() {
     queryKey: ["events", "recent"],
     queryFn: () => get<PageResultDto<EventSummaryDto>>("/events", { limit: 10 }),
   });
-  const anchor = useQuery({
-    queryKey: ["anchors", "latest"],
-    queryFn: () => get<AnchorDto>("/anchors/latest"),
+  // ANCHOR_SIMPLIFICATION : fetch the full anchor list so we can surface the latest
+  // OpenTimestamps (Bitcoin) anchor specifically — the dashboard tile is about
+  // long-term forensic permanence, not the per-report RFC 3161 timestamps.
+  const anchors = useQuery({
+    queryKey: ["anchors", "list"],
+    queryFn: () => get<AnchorDto[]>("/anchors"),
     retry: false,
   });
+  const latestBitcoinAnchor = Array.isArray(anchors.data)
+    ? anchors.data.find((a) => a.tsaProvider.startsWith("OpenTimestamps:"))
+    : undefined;
   const integrity = useQuery({
     queryKey: ["integrity", "status"],
     queryFn: () => get<IntegrityResultDto>("/integrity/status"),
@@ -49,11 +54,6 @@ export default function Dashboard() {
   const publisherStatus = useQuery({
     queryKey: ["anchors", "publisher-status"],
     queryFn: () => get<PublisherStatusDto[]>("/anchors/publisher-status"),
-    retry: false,
-  });
-  const tsaStatus = useQuery({
-    queryKey: ["tsa", "status"],
-    queryFn: () => get<TsaSchedulerStatusDto>("/tsa/status"),
     retry: false,
   });
   const runIntegrity = useMutation({
@@ -98,20 +98,29 @@ export default function Dashboard() {
           */}
         </Card>
 
-        <Card title="Latest anchor" variant="elevated">
-          {anchor.isLoading && <p className="text-slate-500 text-sm">Loading…</p>}
-          {anchor.isError && (
+        <Card title="Latest Bitcoin anchor" variant="elevated">
+          {anchors.isLoading && <p className="text-slate-500 text-sm">Loading…</p>}
+          {!anchors.isLoading && !latestBitcoinAnchor && (
             <p className="text-sm text-slate-500">
-              No anchors yet. The TSA scheduler runs hourly when enabled.
+              No Bitcoin anchors yet. The OTS scheduler submits the chain head every hour ;
+              first confirmation lands ~1–6h after the first submission.
             </p>
           )}
-          {anchor.data && (
+          {latestBitcoinAnchor && (
             <dl className="space-y-2 text-sm">
-              <Row label="Provider">{anchor.data.tsaProvider}</Row>
-              <Row label="Age">{formatAge(anchor.data.ageSeconds)}</Row>
-              <Row label="Status">{anchor.data.status}</Row>
+              <Row label="Age">{formatAge(latestBitcoinAnchor.ageSeconds)}</Row>
+              <Row label="Bitcoin block">
+                {latestBitcoinAnchor.btcBlockHeight > 0
+                  ? `#${latestBitcoinAnchor.btcBlockHeight}`
+                  : "pending confirmation"}
+              </Row>
               <Row label="Anchored head">
-                <HashDisplay value={anchor.data.chainHeadAtAnchor} />
+                <HashDisplay value={latestBitcoinAnchor.chainHeadAtAnchor} />
+              </Row>
+              <Row label="Action">
+                <Link to="/anchoring" className="text-xs text-accent hover:underline">
+                  Open Timestamping page →
+                </Link>
               </Row>
             </dl>
           )}
@@ -184,29 +193,6 @@ export default function Dashboard() {
                   detected. Investigate immediately.
                 </p>
               )}
-            </dl>
-          </Card>
-        )}
-
-        {tsaStatus.data && (
-          <Card title="TSA scheduler">
-            <dl className="space-y-2 text-sm">
-              <Row label="Status">
-                <TsaStatusBadge status={tsaStatus.data} />
-              </Row>
-              <Row label="Consecutive failures">
-                {tsaStatus.data.consecutiveFailures} /{" "}
-                {tsaStatus.data.maxConsecutiveFailures}
-              </Row>
-              <Row label="Last successful anchor">
-                {tsaStatus.data.lastSuccessfulAnchorAt
-                  ? formatDistanceToNow(
-                      new Date(tsaStatus.data.lastSuccessfulAnchorAt),
-                      { addSuffix: true },
-                    )
-                  : "never"}
-              </Row>
-              <Row label="On escalation">{tsaStatus.data.onEscalation}</Row>
             </dl>
           </Card>
         )}
@@ -308,22 +294,6 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
       <dd className="font-mono text-xs">{children}</dd>
     </div>
   );
-}
-
-function TsaStatusBadge({ status }: { status: TsaSchedulerStatusDto }) {
-  const gapExceeded =
-    status.lastSuccessfulAnchorAt !== null &&
-    status.gapSeconds > status.gapAlertThresholdSeconds;
-  const down =
-    status.consecutiveFailures >= status.maxConsecutiveFailures || gapExceeded;
-  const degraded = !down && status.consecutiveFailures > 0;
-  const cls = down
-    ? "bg-rose-100 text-rose-700 dark:bg-rose-900 dark:text-rose-100"
-    : degraded
-    ? "bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-100"
-    : "bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-100";
-  const label = down ? "DOWN" : degraded ? "DEGRADED" : "UP";
-  return <span className={`rounded px-2 py-0.5 text-xs ${cls}`}>{label}</span>;
 }
 
 function IntegrityBadge({ status }: { status: IntegrityResultDto["status"] }) {
