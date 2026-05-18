@@ -17,36 +17,42 @@ interface Props {
   className?: string;
 }
 
-const STYLES: Record<Status, { bg: string; fg: string; ring: string }> = {
+// CARVETRACE.UI.DEPTH_AND_FINISH — badge contrast bump.
+// Switched from the soft semantic-{covered,gap,...}-bg/fg tokens to the
+// Tailwind palette bg-{colour}-100 + text-{colour}-900 + border-{colour}-300.
+// The result : badges read as confidently classified without going neon.
+// Border replaces the previous inset ring so badges hold their edge against
+// the new layered card shadows.
+const STYLES: Record<Status, { bg: string; fg: string; border: string }> = {
   covered: {
-    bg: "bg-semantic-covered-bg",
-    fg: "text-semantic-covered-fg",
-    ring: "ring-semantic-covered-fg/20",
+    bg: "bg-emerald-100",
+    fg: "text-emerald-900",
+    border: "border-emerald-300",
   },
   gap: {
-    bg: "bg-semantic-gap-bg",
-    fg: "text-semantic-gap-fg",
-    ring: "ring-semantic-gap-fg/20",
+    bg: "bg-amber-100",
+    fg: "text-amber-900",
+    border: "border-amber-300",
   },
   pending: {
-    bg: "bg-semantic-pending-bg",
-    fg: "text-semantic-pending-fg",
-    ring: "ring-semantic-pending-fg/20",
+    bg: "bg-blue-100",
+    fg: "text-blue-900",
+    border: "border-blue-300",
   },
   failed: {
-    bg: "bg-semantic-failed-bg",
-    fg: "text-semantic-failed-fg",
-    ring: "ring-semantic-failed-fg/20",
+    bg: "bg-red-100",
+    fg: "text-red-900",
+    border: "border-red-300",
   },
   verified: {
-    bg: "bg-semantic-verified-bg",
-    fg: "text-semantic-verified-fg",
-    ring: "ring-semantic-verified-fg/20",
+    bg: "bg-violet-100",
+    fg: "text-violet-900",
+    border: "border-violet-300",
   },
   "pending-bitcoin": {
-    bg: "bg-semantic-pending-bg",
-    fg: "text-semantic-pending-fg",
-    ring: "ring-semantic-pending-fg/20",
+    bg: "bg-blue-100",
+    fg: "text-blue-900",
+    border: "border-blue-300",
   },
 };
 
@@ -86,12 +92,11 @@ export default function StatusBadge({
   return (
     <span
       className={clsx(
-        "inline-flex items-center gap-1.5 rounded font-mono font-semibold uppercase tracking-wider-uppercase",
-        "ring-1 ring-inset",
+        "inline-flex items-center gap-1.5 rounded border font-mono font-semibold uppercase tracking-wider-uppercase",
         size === "sm" ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-[12px]",
         s.bg,
         s.fg,
-        s.ring,
+        s.border,
         className,
       )}
     >

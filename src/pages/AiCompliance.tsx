@@ -280,7 +280,6 @@ function ObligationCard({
   return (
     <Card
       variant={variant}
-      className="p-5"
       onClick={latest ? () => (window.location.href = `/events/${latest.hash}`) : undefined}
     >
       <div className="space-y-3">

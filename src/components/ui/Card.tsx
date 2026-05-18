@@ -38,14 +38,14 @@ export default function Card({
       tabIndex={onClick ? 0 : undefined}
     >
       {(title || action) && (
-        <header className="flex items-center justify-between border-b border-edge-subtle px-5 py-3">
+        <header className="flex items-center justify-between border-b border-edge-subtle px-6 py-3.5">
           <h3 className="font-display text-title-card font-semibold text-ink-primary">
             {title}
           </h3>
           {action}
         </header>
       )}
-      <div className="p-5">{children}</div>
+      <div className="p-6">{children}</div>
     </section>
   );
 }

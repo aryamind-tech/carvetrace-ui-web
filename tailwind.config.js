@@ -143,23 +143,27 @@ export default {
         xl: "12px",
       },
       boxShadow: {
-        // CARVETRACE.UI.PREMIUM_POLISH — depth system (Phase 3)
+        // CARVETRACE.UI.PREMIUM_POLISH — depth system (Phase 3).
+        // CARVETRACE.UI.DEPTH_AND_FINISH — `card-elevated` strengthened with a
+        // third tight inner-edge shadow so status cards on AI Compliance read
+        // as the page's primary visual anchor.
         "card-default":
           "0 1px 2px rgb(24 24 27 / 0.04), 0 1px 1px rgb(24 24 27 / 0.02)",
         "card-hover":
-          "0 4px 6px rgb(24 24 27 / 0.05), 0 2px 4px rgb(24 24 27 / 0.03)",
-        "card-elevated":
           "0 4px 6px -1px rgb(24 24 27 / 0.05), 0 2px 4px -2px rgb(24 24 27 / 0.03)",
+        "card-elevated":
+          "0 4px 6px -1px rgb(24 24 27 / 0.05), 0 2px 4px -2px rgb(24 24 27 / 0.03), 0 1px 2px rgb(24 24 27 / 0.04)",
       },
       backgroundImage: {
-        // CARVETRACE.UI.GRADIENT_AND_CLEANUP — subtle mesh + card gradients.
-        // Reference targets : Datadog APM, Linear, Vercel. Three radial
-        // brand-green tints + a diagonal zinc base, layered. Static, no
-        // animation. All colours respect the emerald brand palette.
+        // CARVETRACE.UI.DEPTH_AND_FINISH — three-axis ambient mesh.
+        // Top-left : emerald (brand) ; top-right : indigo (calm) ;
+        // bottom-centre : amber (Bitcoin). Opacities deliberately
+        // 0.020-0.035 — the mesh must be felt, not seen. If a reviewer
+        // can identify the colours as distinct zones, decrease by half.
         "app-bg": `
-          radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.04) 0px, transparent 50%),
-          radial-gradient(at 100% 0%, rgba(34, 197, 94, 0.03) 0px, transparent 50%),
-          radial-gradient(at 50% 100%, rgba(132, 204, 22, 0.02) 0px, transparent 50%),
+          radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.035) 0px, transparent 50%),
+          radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.025) 0px, transparent 55%),
+          radial-gradient(at 50% 100%, rgba(245, 158, 11, 0.020) 0px, transparent 50%),
           linear-gradient(135deg, #fafafa 0%, #f4f4f5 50%, #fafafa 100%)
         `,
         // Standard card : near-white top, subtle zinc tint at bottom.
