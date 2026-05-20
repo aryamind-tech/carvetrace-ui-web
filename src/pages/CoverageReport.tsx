@@ -71,14 +71,17 @@ export default function CoverageReport() {
       />
 
       {/*
-        CARVETRACE.V04.RICH_REPORTS Phase 7 — UI preview placeholder.
-        Surfaces the v0.4 rich-report flags (privacy mode, sample size, sampling
-        strategy) WITHOUT a new HTTP endpoint. The "Run audit" button below
-        still hits the existing /api/v1/audits/article-12 endpoint which
-        produces a proto-binary report WITHOUT rich layers (TD-010 in
-        carvetrace/TECHNICAL_DEBT.md). Honest notice explains this.
+        CARVETRACE.V04.BUSINESS_DASHBOARD Phase 3b — TD-011 closure.
+        Pre-closure (RICH_REPORTS Phase 7), the "Run audit" button hit an HTTP
+        endpoint that produced verdict-only proto-bytes ; this card was an amber
+        "use CLI for the rich layers" notice. Phase 3a backend (TD-010) refactored
+        AiEvidenceAuditService so the HTTP audit now produces the SAME rich .pb
+        as the CLI. The card is retained but reframed : in-app produces the rich
+        report with sensible defaults ; the CLI block is for operators who want
+        to customize the rich-report flags (different privacy mode, larger sample,
+        non-default sampling strategy).
       */}
-      {!audit.data && <RichReportFlagsPreview />}
+      {!audit.data && <RichReportCliCustomization />}
 
       {audit.data ? (
         <ResultsView result={audit.data} onReset={() => audit.reset()} />
@@ -171,20 +174,18 @@ export default function CoverageReport() {
 }
 
 /**
- * CARVETRACE.V04.RICH_REPORTS Phase 7 — preview placeholder card.
+ * CARVETRACE.V04.BUSINESS_DASHBOARD Phase 3b — CLI customization card (TD-011
+ * closure rename of the former {@code RichReportFlagsPreview}).
  *
- * Surfaces the v0.4 rich-report flags (--privacy-mode, --sample-size,
- * --sampling-strategy) in the UI so customers see what's available, but does
- * NOT submit them to any HTTP endpoint. The existing HTTP audit service
- * (AiEvidenceAuditService) emits proto-binary without rich layers — tracked
- * as TD-010 in carvetrace/TECHNICAL_DEBT.md ; full in-app generation arrives
- * in the dashboard release (Prompt 03).
- *
- * Today the rich flags work via the `coverage-report` CLI verb. The card
- * builds a copy-pasteable CLI command from the selected dropdown values so
- * the customer can run the rich-report path themselves.
+ * Post-Phase 3a, the in-app "Run audit" button produces a fully-rich signed
+ * proto-binary (operationalSummary + representativeSample + privacy_mode +
+ * honest-skip tsaCoverage). This card no longer says "use CLI for rich layers" ;
+ * the in-app path is rich. The card is a CLI parity reference for operators who
+ * need flags the in-app uses with defaults : custom privacy mode (auditor /
+ * regulator / public), larger sample size, non-default sampling strategy. The
+ * CLI block stays a copy-paste convenience.
  */
-function RichReportFlagsPreview() {
+function RichReportCliCustomization() {
   const [privacyMode, setPrivacyMode] = useState<"internal" | "auditor" | "regulator" | "public">(
     "internal",
   );
@@ -206,13 +207,15 @@ function RichReportFlagsPreview() {
   ].join(" \\\n");
 
   return (
-    <Card title="Rich-report flags (CLI preview)">
-      <p className="mb-3 rounded bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-950 dark:text-amber-200">
-        <strong>v0.4 in-app preview</strong> — the rich-report flags (privacy mode,
-        representative sample, sampling strategy) are available today via the{" "}
-        <code className="code-chip">coverage-report</code> CLI verb. In-app generation
-        of the full rich report arrives in the dashboard release. Use the configurator
-        below to build a copy-pasteable CLI command.
+    <Card title="CLI customization (advanced)">
+      <p className="mb-3 rounded bg-sky-50 px-3 py-2 text-xs text-sky-800 dark:bg-sky-950 dark:text-sky-200">
+        The in-app button below produces a fully-signed rich report (operational
+        summary, representative sample, privacy mode) with defaults :
+        <code className="code-chip">internal</code> privacy,
+        <code className="code-chip">most_recent</code> sampling, 20-event sample.
+        Use this card to build a CLI command if you need non-default flags — e.g.
+        auditor-mode privacy for a regulator-bound report or a larger sample for
+        statistically tighter coverage estimates.
       </p>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <label className="text-xs text-slate-600 dark:text-slate-400">

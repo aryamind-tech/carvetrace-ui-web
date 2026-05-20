@@ -174,3 +174,73 @@ export interface ReconcileJobDto {
   progressPercent?: number;
   result?: ReconcileResultDto;
 }
+
+// CARVETRACE.V04.BUSINESS_DASHBOARD Phase 3b — dashboard DTO contracts. Keep in sync
+// with the Java DTOs in com.carvetrace.cli.server.dto.Dashboard*.
+
+export interface DashboardEventsOverTimeDto {
+  bucketSpec: "hour" | "day";
+  fromHlc: number;
+  toHlc: number;
+  buckets: Array<{
+    bucketStartHlc: number;
+    totalCount: number;
+    countsByEventType: Record<string, number>;
+  }>;
+}
+
+export interface DashboardTypeDistributionDto {
+  fromHlc: number;
+  toHlc: number;
+  eventTypes: Array<{ eventType: string; count: number }>;
+  outcomes: Array<{ outcome: string; count: number }>;
+}
+
+export interface DashboardModelDistributionDto {
+  fromHlc: number;
+  toHlc: number;
+  sampleSize: number;
+  models: Array<{ modelId: string; modelVersion: string; count: number }>;
+}
+
+export interface DashboardOversightStatsDto {
+  fromHlc: number;
+  toHlc: number;
+  coverageRate: number; // 0.0 - 1.0
+  inferenceCount: number;
+  oversightCount: number;
+  decisionsWithoutOversight: number;
+}
+
+export interface DashboardRiskIndicatorsDto {
+  fromHlc: number;
+  toHlc: number;
+  indicators: Array<{
+    type: string;
+    count: number;
+    sampleEventHashes: string[];
+  }>;
+}
+
+export interface DashboardRecentActivityDto {
+  events: Array<{ hash: string; seq: number; hlc: number; eventType: string }>;
+}
+
+export interface DashboardCryptoStateDto {
+  chainHead: {
+    eventCount: number;
+    lastHlc: number;
+    lastHash: string;
+  } | null;
+  latestAnchor: {
+    anchorTimeHlc: number;
+    btcBlockHeight: number;
+    tsaProvider: string;
+    ageSeconds: number;
+  } | null;
+  integrity: {
+    status: string;
+    eventsChecked: number;
+    lastCheckEpochMillis: number;
+  } | null;
+}

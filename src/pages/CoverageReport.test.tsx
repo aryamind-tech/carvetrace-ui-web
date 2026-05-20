@@ -26,22 +26,29 @@ describe("CoverageReport F3", () => {
     expect(screen.getByLabelText(/Output format/i)).toBeInTheDocument();
   });
 
-  // CARVETRACE.V04.RICH_REPORTS Phase 7 — preview placeholder (no HTTP endpoint).
-  it("renders the rich-report flags preview card with honest CLI-for-now notice", () => {
+  // CARVETRACE.V04.BUSINESS_DASHBOARD Phase 3b — TD-011 closure : Phase 7's
+  // amber "use CLI for rich layers" notice is gone. The card is reframed as
+  // "CLI customization (advanced)" because the in-app Run audit now produces
+  // a fully-rich report (TD-010 closed in Phase 3a). The CLI block remains as
+  // a copy-paste convenience for operators wanting non-default flags.
+  it("renders the CLI customization card with the post-TD-011 framing", () => {
     renderPage();
-    expect(screen.getByText(/Rich-report flags \(CLI preview\)/i)).toBeInTheDocument();
-    expect(screen.getByText(/v0.4 in-app preview/i)).toBeInTheDocument();
-    // Dropdowns surface the v0.4 rich flags.
+    expect(screen.getByText(/CLI customization \(advanced\)/i)).toBeInTheDocument();
+    // The new notice is informational (sky tone), not amber "use CLI" — the
+    // in-app Run button produces rich today.
+    expect(screen.getByText(/fully-signed rich report/i)).toBeInTheDocument();
+    // The Phase 7 amber notice text must NOT appear anymore.
+    expect(screen.queryByText(/v0\.4 in-app preview/i)).toBeNull();
+    // Dropdowns still surface the v0.4 rich flags for the CLI command builder.
     expect(screen.getByLabelText(/Privacy mode/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Sample size/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Sampling strategy/i)).toBeInTheDocument();
-    // The CLI command snippet uses the carvetrace coverage-report verb.
     expect(screen.getByText(/carvetrace coverage-report/i)).toBeInTheDocument();
     expect(screen.getByText(/--privacy-mode internal/i)).toBeInTheDocument();
     expect(screen.getByText(/--sampling-strategy most_recent/i)).toBeInTheDocument();
   });
 
-  it("rich-report preview updates the CLI command when flags change", () => {
+  it("CLI customization card updates the command when flags change", () => {
     renderPage();
     const privacy = screen.getByLabelText(/Privacy mode/i) as HTMLSelectElement;
     fireEvent.change(privacy, { target: { value: "auditor" } });

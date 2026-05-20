@@ -4,6 +4,7 @@ import Dashboard from "@/pages/Dashboard";
 import AiDecisions from "@/pages/AiDecisions";
 import CoverageReport from "@/pages/CoverageReport";
 import ReportsHistory from "@/pages/ReportsHistory";
+import Decisions from "@/pages/Decisions";
 import Events from "@/pages/Events";
 import EventDetail from "@/pages/EventDetail";
 import Verify from "@/pages/Verify";
@@ -30,6 +31,7 @@ export default function App() {
           path="ai-compliance/audit"
           element={<Navigate to="/ai-decisions/coverage-report" replace />}
         />
+        <Route path="decisions" element={<Decisions />} />
         <Route path="events" element={<Events />} />
         <Route path="reports/history" element={<ReportsHistory />} />
         <Route path="events/:hash" element={<EventDetail />} />
