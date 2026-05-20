@@ -58,6 +58,57 @@ describe("CoverageReport F3", () => {
     expect(screen.getByText(/--sampling-strategy stratified/i)).toBeInTheDocument();
   });
 
+  // CARVETRACE.V04.BUNDLE_EXPORT Phase 4b — bundle format added to the CLI snippet card.
+  it("offers Bundle (ZIP) as a format option that surfaces the bundle-formats checkbox group", () => {
+    renderPage();
+    const format = screen.getByLabelText(/^Format$/i) as HTMLSelectElement;
+    // Default state : bundle controls NOT visible.
+    expect(screen.queryByTestId("bundle-formats-group")).toBeNull();
+    expect(screen.queryByTestId("bundle-cli-only-notice")).toBeNull();
+    fireEvent.change(format, { target: { value: "bundle" } });
+    // After selection : the CLI-only notice + checkbox group both render.
+    expect(screen.getByTestId("bundle-cli-only-notice")).toBeInTheDocument();
+    expect(screen.getByTestId("bundle-formats-group")).toBeInTheDocument();
+  });
+
+  it("bundle selection injects --format bundle + --bundle-formats into the CLI snippet", () => {
+    renderPage();
+    const format = screen.getByLabelText(/^Format$/i) as HTMLSelectElement;
+    fireEvent.change(format, { target: { value: "bundle" } });
+    // Defaults: pdf,json,xml ; CLI snippet must include both flags.
+    expect(screen.getByText(/--format bundle/i)).toBeInTheDocument();
+    expect(screen.getByText(/--bundle-formats json,pdf,xml/i)).toBeInTheDocument();
+    // Output path switches to .zip when bundle selected.
+    expect(screen.getByText(/evidence-bundle\.zip/i)).toBeInTheDocument();
+  });
+
+  it("toggling a bundle-format checkbox updates the --bundle-formats list", () => {
+    renderPage();
+    const format = screen.getByLabelText(/^Format$/i) as HTMLSelectElement;
+    fireEvent.change(format, { target: { value: "bundle" } });
+    // Toggle PDF off ; remaining selection is json,xml.
+    const pdfCheckbox = screen.getByLabelText("bundle-format-pdf") as HTMLInputElement;
+    expect(pdfCheckbox.checked).toBe(true);
+    fireEvent.click(pdfCheckbox);
+    expect(screen.getByText(/--bundle-formats json,xml/i)).toBeInTheDocument();
+    // Toggle html on ; selection becomes html,json,xml.
+    const htmlCheckbox = screen.getByLabelText("bundle-format-html") as HTMLInputElement;
+    fireEvent.click(htmlCheckbox);
+    expect(screen.getByText(/--bundle-formats html,json,xml/i)).toBeInTheDocument();
+  });
+
+  it("bundle CLI-only notice mentions internal-mode raw events + TD-012 operator queue", () => {
+    renderPage();
+    const format = screen.getByLabelText(/^Format$/i) as HTMLSelectElement;
+    fireEvent.change(format, { target: { value: "bundle" } });
+    const notice = screen.getByTestId("bundle-cli-only-notice");
+    // Operator-mandated honesty: notice must name the v0.4 limitations explicitly.
+    expect(notice.textContent).toMatch(/CLI-only in v0\.4/i);
+    expect(notice.textContent).toMatch(/internal/i);
+    expect(notice.textContent).toMatch(/TD-012/);
+    expect(notice.textContent).toMatch(/operator action/i);
+  });
+
   it("submits the audit + displays results with per-article verdicts", async () => {
     const postSpy = vi.spyOn(apiClient, "post").mockResolvedValue({
       canonicalHash: "a".repeat(64),
