@@ -225,7 +225,7 @@ export default function Dashboard() {
 
         <Card title="Quick actions">
           <div className="flex flex-col gap-2">
-            <Link to="/ai-compliance" className="btn-primary">
+            <Link to="/ai-decisions" className="btn-primary">
               Open AI compliance hub
             </Link>
             {canGenerateReport && (

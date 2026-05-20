@@ -33,7 +33,7 @@ interface NavGroup {
  * Verify, Reconcile, Prove event REMOVED from the sidebar. Their routes
  * remain accessible by direct URL ; Verify is reached via the
  * "Verify external file" Quick Action on the AI Compliance hub (tighter
- * narrative — Verify is an AI Act compliance tool, not a generic admin
+ * narrative — Verify is an AI Decision Evidence platform, not a generic admin
  * function). Reconcile and Prove event are CLI-only forensic paths.
  */
 const GROUPS: NavGroup[] = [
@@ -41,7 +41,7 @@ const GROUPS: NavGroup[] = [
     label: "Overview",
     items: [
       { to: "/", label: "Dashboard", Icon: LayoutDashboard, end: true, iconClass: "text-icon-neutral" },
-      { to: "/ai-compliance", label: "AI compliance", Icon: ShieldCheck, iconClass: "text-icon-brand" },
+      { to: "/ai-decisions", label: "AI Decisions", Icon: ShieldCheck, iconClass: "text-icon-brand" },
     ],
   },
   {

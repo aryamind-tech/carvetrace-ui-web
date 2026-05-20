@@ -2,8 +2,8 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import AiCompliance from "@/pages/AiCompliance";
-import Article12Audit from "@/pages/Article12Audit";
+import AiDecisions from "@/pages/AiDecisions";
+import CoverageReport from "@/pages/CoverageReport";
 import ReportsHistory from "@/pages/ReportsHistory";
 import EventDetail from "@/pages/EventDetail";
 import * as apiClient from "@/api/client";
@@ -21,8 +21,8 @@ function renderJourneyAt(path: string) {
     <MemoryRouter initialEntries={[path]}>
       <QueryClientProvider client={qc}>
         <Routes>
-          <Route path="/ai-compliance" element={<AiCompliance />} />
-          <Route path="/ai-compliance/audit" element={<Article12Audit />} />
+          <Route path="/ai-decisions" element={<AiDecisions />} />
+          <Route path="/ai-decisions/audit" element={<CoverageReport />} />
           <Route path="/reports/history" element={<ReportsHistory />} />
           <Route path="/events/:hash" element={<EventDetail />} />
         </Routes>
@@ -52,7 +52,7 @@ describe("Moment 1 — Monthly compliance routine", () => {
       downloadUrl: "/audits/article-12/" + "a".repeat(64) + "/download",
     } as never);
 
-    renderJourneyAt("/ai-compliance/audit");
+    renderJourneyAt("/ai-decisions/audit");
     fireEvent.click(screen.getByText(/Run audit/i));
 
     expect(await screen.findByText(/7\/7 articles covered/i)).toBeInTheDocument();

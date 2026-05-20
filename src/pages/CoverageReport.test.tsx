@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { BrowserRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import Article12Audit from "./Article12Audit";
+import CoverageReport from "./CoverageReport";
 import * as apiClient from "@/api/client";
 
 function renderPage() {
@@ -10,13 +10,13 @@ function renderPage() {
   return render(
     <BrowserRouter>
       <QueryClientProvider client={qc}>
-        <Article12Audit />
+        <CoverageReport />
       </QueryClientProvider>
     </BrowserRouter>,
   );
 }
 
-describe("Article12Audit F3", () => {
+describe("CoverageReport F3", () => {
   afterEach(() => vi.restoreAllMocks());
 
   it("renders the configure form", () => {

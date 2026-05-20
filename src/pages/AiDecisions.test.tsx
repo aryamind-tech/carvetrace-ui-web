@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { BrowserRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import AiCompliance from "./AiCompliance";
+import AiDecisions from "./AiDecisions";
 import * as apiClient from "@/api/client";
 
 function renderPage() {
@@ -12,13 +12,13 @@ function renderPage() {
   return render(
     <BrowserRouter>
       <QueryClientProvider client={queryClient}>
-        <AiCompliance />
+        <AiDecisions />
       </QueryClientProvider>
     </BrowserRouter>,
   );
 }
 
-describe("AiCompliance hub", () => {
+describe("AiDecisions hub", () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -30,14 +30,16 @@ describe("AiCompliance hub", () => {
       items: [],
     } as never);
     renderPage();
-    expect(await screen.findByText(/AI Act compliance/i)).toBeInTheDocument();
+    // CARVETRACE.V04.REBRAND Phase 4 — page title renamed "AI Act compliance" → "AI Decisions".
+    expect(await screen.findByText(/AI Decisions/i)).toBeInTheDocument();
     expect(screen.getByText(/Latest model registered/i)).toBeInTheDocument();
     expect(screen.getByText(/Latest dataset referenced/i)).toBeInTheDocument();
     expect(screen.getByText(/Latest bias monitoring/i)).toBeInTheDocument();
     expect(screen.getByText(/Latest AI session/i)).toBeInTheDocument();
     expect(screen.getByText(/Active retention policy/i)).toBeInTheDocument();
     // Quick actions point at signed-artefact workflows (PageHeader action + Quick actions card render the same CTA)
-    expect(screen.getAllByText(/Run Article 12 audit/i).length).toBeGreaterThan(0);
+    // Phase 4 — button text "Run Article 12 audit" → "Generate coverage report".
+    expect(screen.getAllByText(/Generate coverage report/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/View all reports/i)).toBeInTheDocument();
   });
 

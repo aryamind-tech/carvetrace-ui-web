@@ -9,7 +9,7 @@ interface Props {
 
 /**
  * CARVETRACE.UI.PREMIUM_POLISH — thin alias around the canonical StatusBadge.
- * Existing consumers (AiCompliance hub, ArticleVerdictCard) pass uppercase
+ * Existing consumers (AiDecisions hub, ArticleVerdictCard) pass uppercase
  * COVERED/PARTIAL/GAP/UNKNOWN; we map them to the StatusBadge status type.
  */
 export default function ComplianceStatusBadge({ status, tooltip }: Props) {

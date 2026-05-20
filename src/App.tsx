@@ -1,8 +1,8 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
 import Dashboard from "@/pages/Dashboard";
-import AiCompliance from "@/pages/AiCompliance";
-import Article12Audit from "@/pages/Article12Audit";
+import AiDecisions from "@/pages/AiDecisions";
+import CoverageReport from "@/pages/CoverageReport";
 import ReportsHistory from "@/pages/ReportsHistory";
 import Events from "@/pages/Events";
 import EventDetail from "@/pages/EventDetail";
@@ -19,8 +19,17 @@ export default function App() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route index element={<Dashboard />} />
-        <Route path="ai-compliance" element={<AiCompliance />} />
-        <Route path="ai-compliance/audit" element={<Article12Audit />} />
+        {/* CARVETRACE.V04.REBRAND Phase 4 — new primary routes + v0.3 alias redirects. */}
+        <Route path="ai-decisions" element={<AiDecisions />} />
+        <Route path="ai-decisions/coverage-report" element={<CoverageReport />} />
+        {/* v0.3 routes — client-side Navigate so bookmarked URLs keep working. Operator
+            decision : client-side redirect is acceptable here ; HTTP API routes use active
+            aliases with Deprecation headers instead (see AuditsController). */}
+        <Route path="ai-compliance" element={<Navigate to="/ai-decisions" replace />} />
+        <Route
+          path="ai-compliance/audit"
+          element={<Navigate to="/ai-decisions/coverage-report" replace />}
+        />
         <Route path="events" element={<Events />} />
         <Route path="reports/history" element={<ReportsHistory />} />
         <Route path="events/:hash" element={<EventDetail />} />

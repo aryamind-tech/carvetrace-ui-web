@@ -38,7 +38,7 @@ import type {
  * (event hash or report canonical hash) that proves the obligation is satisfied, not at a
  * computed percentage.
  */
-export default function AiCompliance() {
+export default function AiDecisions() {
   const stats = useQuery({
     queryKey: ["chain", "stats"],
     queryFn: () => get<ChainStatsDto>("/chain/stats"),
@@ -68,22 +68,22 @@ export default function AiCompliance() {
     <div className="space-y-6">
       <PageHeader
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "AI Compliance" }]}
-        title="AI Act compliance"
+        title="AI Decisions"
         subtitle="Every status below is attributable to a signed event or signed report on the chain."
         actions={
-          <Link to="/ai-compliance/audit" className="btn-primary">
-            Run Article 12 audit
+          <Link to="/ai-decisions/audit" className="btn-primary">
+            Generate coverage report
           </Link>
         }
       />
 
       <Card title="Quick actions">
         <div className="flex flex-wrap gap-2 text-sm">
-          <Link to="/ai-compliance/audit" className="btn-primary">
-            Run Article 12 audit
+          <Link to="/ai-decisions/audit" className="btn-primary">
+            Generate coverage report
           </Link>
           <Link to="/reports" className="btn-ghost">
-            Generate Annex IV supplement
+            Generate audit report
           </Link>
           <Link to="/reports/history" className="btn-ghost">
             View all reports
@@ -91,7 +91,7 @@ export default function AiCompliance() {
           {/* CARVETRACE.UI.GRADIENT_AND_CLEANUP — Verify migrated from the
               sidebar admin section to this Quick Action. The /verify route
               stays directly reachable ; this card is the discoverable entry
-              point and frames Verify as an AI Act compliance tool. */}
+              point and frames Verify as an AI Decision Evidence platform. */}
           <Link to="/verify" className="btn-ghost">
             <FileSearch size={14} className="-ml-0.5" aria-hidden />
             Verify external file
@@ -163,8 +163,8 @@ export default function AiCompliance() {
         />
       </div>
 
-      <Card title="Latest Article 12 audit" action={
-        <Link to="/ai-compliance/audit" className="text-xs text-accent hover:underline">
+      <Card title="Latest coverage report" action={
+        <Link to="/ai-decisions/audit" className="text-xs text-accent hover:underline">
           Run new audit
         </Link>
       }>
@@ -174,8 +174,8 @@ export default function AiCompliance() {
             title="No Article 12 audit yet"
             description="Run your first compliance audit to produce a signed Article12CoverageReport."
             action={
-              <Link to="/ai-compliance/audit" className="btn-primary">
-                Run Article 12 audit
+              <Link to="/ai-decisions/audit" className="btn-primary">
+                Generate coverage report
               </Link>
             }
           />

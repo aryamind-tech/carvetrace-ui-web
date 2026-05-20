@@ -20,7 +20,7 @@ const DEFAULT_FROM_MS = Date.now() - 30 * 24 * 60 * 60 * 1000;
  * 3-step workflow : Configure → Run → Results. Result is a signed
  * Article12CoverageReport persisted server-side and downloadable.
  */
-export default function Article12Audit() {
+export default function CoverageReport() {
   const [fromIso, setFromIso] = useState(new Date(DEFAULT_FROM_MS).toISOString().slice(0, 16));
   const [toIso, setToIso] = useState(new Date().toISOString().slice(0, 16));
   const [selectedArticles, setSelectedArticles] = useState<string[]>(["all"]);
@@ -57,7 +57,7 @@ export default function Article12Audit() {
       <PageHeader
         breadcrumbs={[
           { label: "Home", href: "/" },
-          { label: "AI Compliance", href: "/ai-compliance" },
+          { label: "AI Compliance", href: "/ai-decisions" },
           { label: "Article 12 audit" },
         ]}
         title="Run Article 12 audit"
