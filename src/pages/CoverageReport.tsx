@@ -70,6 +70,16 @@ export default function CoverageReport() {
         }
       />
 
+      {/*
+        CARVETRACE.V04.RICH_REPORTS Phase 7 — UI preview placeholder.
+        Surfaces the v0.4 rich-report flags (privacy mode, sample size, sampling
+        strategy) WITHOUT a new HTTP endpoint. The "Run audit" button below
+        still hits the existing /api/v1/audits/article-12 endpoint which
+        produces a proto-binary report WITHOUT rich layers (TD-010 in
+        carvetrace/TECHNICAL_DEBT.md). Honest notice explains this.
+      */}
+      {!audit.data && <RichReportFlagsPreview />}
+
       {audit.data ? (
         <ResultsView result={audit.data} onReset={() => audit.reset()} />
       ) : (
@@ -157,6 +167,124 @@ export default function CoverageReport() {
         </Card>
       )}
     </div>
+  );
+}
+
+/**
+ * CARVETRACE.V04.RICH_REPORTS Phase 7 — preview placeholder card.
+ *
+ * Surfaces the v0.4 rich-report flags (--privacy-mode, --sample-size,
+ * --sampling-strategy) in the UI so customers see what's available, but does
+ * NOT submit them to any HTTP endpoint. The existing HTTP audit service
+ * (AiEvidenceAuditService) emits proto-binary without rich layers — tracked
+ * as TD-010 in carvetrace/TECHNICAL_DEBT.md ; full in-app generation arrives
+ * in the dashboard release (Prompt 03).
+ *
+ * Today the rich flags work via the `coverage-report` CLI verb. The card
+ * builds a copy-pasteable CLI command from the selected dropdown values so
+ * the customer can run the rich-report path themselves.
+ */
+function RichReportFlagsPreview() {
+  const [privacyMode, setPrivacyMode] = useState<"internal" | "auditor" | "regulator" | "public">(
+    "internal",
+  );
+  const [sampleSize, setSampleSize] = useState(20);
+  const [samplingStrategy, setSamplingStrategy] = useState<
+    "most_recent" | "stratified" | "seeded_random"
+  >("most_recent");
+  const [cliFormat, setCliFormat] = useState<"pdf" | "html" | "markdown" | "json" | "xml">("pdf");
+
+  const cliCommand = [
+    "carvetrace coverage-report",
+    "  --carve-data /var/carve/<producer>",
+    "  --signing-key /etc/carvetrace/op.pem",
+    "  --output /tmp/coverage-report." + (cliFormat === "markdown" ? "md" : cliFormat),
+    `  --privacy-mode ${privacyMode}`,
+    `  --sample-size ${sampleSize}`,
+    `  --sampling-strategy ${samplingStrategy}`,
+    `  --format ${cliFormat}`,
+  ].join(" \\\n");
+
+  return (
+    <Card title="Rich-report flags (CLI preview)">
+      <p className="mb-3 rounded bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-950 dark:text-amber-200">
+        <strong>v0.4 in-app preview</strong> — the rich-report flags (privacy mode,
+        representative sample, sampling strategy) are available today via the{" "}
+        <code className="code-chip">coverage-report</code> CLI verb. In-app generation
+        of the full rich report arrives in the dashboard release. Use the configurator
+        below to build a copy-pasteable CLI command.
+      </p>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <label className="text-xs text-slate-600 dark:text-slate-400">
+          Privacy mode
+          <select
+            value={privacyMode}
+            onChange={(e) =>
+              setPrivacyMode(
+                e.target.value as "internal" | "auditor" | "regulator" | "public",
+              )
+            }
+            className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-sm dark:border-slate-700 dark:bg-slate-800"
+          >
+            <option value="internal">internal (default — self review)</option>
+            <option value="auditor">auditor (NDA, re-pseudonymized)</option>
+            <option value="regulator">regulator (authority inspection)</option>
+            <option value="public">public (demo, free-text redacted)</option>
+          </select>
+        </label>
+        <label className="text-xs text-slate-600 dark:text-slate-400">
+          Sample size
+          <input
+            type="number"
+            min={1}
+            max={200}
+            value={sampleSize}
+            onChange={(e) => setSampleSize(Math.max(1, Number(e.target.value)))}
+            className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-sm dark:border-slate-700 dark:bg-slate-800"
+          />
+        </label>
+        <label className="text-xs text-slate-600 dark:text-slate-400">
+          Sampling strategy
+          <select
+            value={samplingStrategy}
+            onChange={(e) =>
+              setSamplingStrategy(
+                e.target.value as "most_recent" | "stratified" | "seeded_random",
+              )
+            }
+            className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-sm dark:border-slate-700 dark:bg-slate-800"
+          >
+            <option value="most_recent">most recent</option>
+            <option value="stratified">stratified by event type</option>
+            <option value="seeded_random">seeded random (reproducible)</option>
+          </select>
+        </label>
+        <label className="text-xs text-slate-600 dark:text-slate-400">
+          Format
+          <select
+            value={cliFormat}
+            onChange={(e) =>
+              setCliFormat(e.target.value as "pdf" | "html" | "markdown" | "json" | "xml")
+            }
+            className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-sm dark:border-slate-700 dark:bg-slate-800"
+          >
+            <option value="pdf">PDF</option>
+            <option value="html">HTML</option>
+            <option value="markdown">Markdown</option>
+            <option value="json">JSON</option>
+            <option value="xml">XML (signed envelope)</option>
+          </select>
+        </label>
+      </div>
+      <div className="mt-4">
+        <p className="mb-1 text-xs text-slate-600 dark:text-slate-400">
+          CLI command (copy and run)
+        </p>
+        <pre className="overflow-x-auto rounded bg-slate-100 px-3 py-2 font-mono text-xs dark:bg-slate-800">
+          {cliCommand}
+        </pre>
+      </div>
+    </Card>
   );
 }
 

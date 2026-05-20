@@ -26,6 +26,31 @@ describe("CoverageReport F3", () => {
     expect(screen.getByLabelText(/Output format/i)).toBeInTheDocument();
   });
 
+  // CARVETRACE.V04.RICH_REPORTS Phase 7 — preview placeholder (no HTTP endpoint).
+  it("renders the rich-report flags preview card with honest CLI-for-now notice", () => {
+    renderPage();
+    expect(screen.getByText(/Rich-report flags \(CLI preview\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/v0.4 in-app preview/i)).toBeInTheDocument();
+    // Dropdowns surface the v0.4 rich flags.
+    expect(screen.getByLabelText(/Privacy mode/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Sample size/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Sampling strategy/i)).toBeInTheDocument();
+    // The CLI command snippet uses the carvetrace coverage-report verb.
+    expect(screen.getByText(/carvetrace coverage-report/i)).toBeInTheDocument();
+    expect(screen.getByText(/--privacy-mode internal/i)).toBeInTheDocument();
+    expect(screen.getByText(/--sampling-strategy most_recent/i)).toBeInTheDocument();
+  });
+
+  it("rich-report preview updates the CLI command when flags change", () => {
+    renderPage();
+    const privacy = screen.getByLabelText(/Privacy mode/i) as HTMLSelectElement;
+    fireEvent.change(privacy, { target: { value: "auditor" } });
+    expect(screen.getByText(/--privacy-mode auditor/i)).toBeInTheDocument();
+    const strategy = screen.getByLabelText(/Sampling strategy/i) as HTMLSelectElement;
+    fireEvent.change(strategy, { target: { value: "stratified" } });
+    expect(screen.getByText(/--sampling-strategy stratified/i)).toBeInTheDocument();
+  });
+
   it("submits the audit + displays results with per-article verdicts", async () => {
     const postSpy = vi.spyOn(apiClient, "post").mockResolvedValue({
       canonicalHash: "a".repeat(64),
