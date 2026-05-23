@@ -28,6 +28,7 @@ import type {
   ReportJobDto,
 } from "@/api/types";
 import { fmtAbsolute } from "@/utils/dates";
+import ErrorState from "@/components/ui/ErrorState";
 
 /**
  * CARVETRACE.UI.PROD_GRADE_ESSENTIAL Phase 7 — Article 12 compliance hub, refactored.
@@ -77,6 +78,18 @@ export default function AiDecisions() {
           </Link>
         }
       />
+
+      {stats.isError && (
+        <ErrorState
+          title="Couldn't load compliance counts"
+          detail={
+            stats.error instanceof Error
+              ? `${stats.error.message} — obligation cards below default to 0 until /chain/stats responds.`
+              : undefined
+          }
+          onRetry={() => stats.refetch()}
+        />
+      )}
 
       <Card title="Quick actions">
         <div className="flex flex-wrap gap-2 text-sm">

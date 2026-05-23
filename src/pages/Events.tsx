@@ -7,6 +7,7 @@ import HashDisplay from "@/components/ui/HashDisplay";
 import type { EventSummaryDto, PageResultDto } from "@/api/types";
 import { fmtRelative } from "@/utils/dates";
 import Skeleton from "@/components/ui/Skeleton";
+import ErrorState from "@/components/ui/ErrorState";
 
 export default function Events() {
   const [cursor, setCursor] = useState<string | undefined>();
@@ -46,7 +47,13 @@ export default function Events() {
             ))}
           </div>
         )}
-        {events.isError && <p className="text-sm text-rose-600">Failed to load events.</p>}
+        {events.isError && (
+          <ErrorState
+            title="Couldn't load events"
+            detail={events.error instanceof Error ? events.error.message : undefined}
+            onRetry={() => events.refetch()}
+          />
+        )}
         {events.data && (
           <>
             <table className="w-full text-sm">

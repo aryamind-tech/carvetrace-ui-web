@@ -8,6 +8,7 @@ import CryptoProofPanel from "@/components/ui/CryptoProofPanel";
 import type { EventDetailDto } from "@/api/types";
 import { fmtAbsolute } from "@/utils/dates";
 import Skeleton from "@/components/ui/Skeleton";
+import ErrorState from "@/components/ui/ErrorState";
 
 export default function EventDetail() {
   const { hash } = useParams<{ hash: string }>();
@@ -28,7 +29,13 @@ export default function EventDetail() {
       </div>
     );
   if (event.isError)
-    return <p className="text-sm text-rose-600">Could not load event {hash}.</p>;
+    return (
+      <ErrorState
+        title={`Couldn't load event ${hash}`}
+        detail={event.error instanceof Error ? event.error.message : undefined}
+        onRetry={() => event.refetch()}
+      />
+    );
   if (!event.data) return null;
   const e = event.data;
 
