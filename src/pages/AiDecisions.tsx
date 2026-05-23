@@ -299,10 +299,18 @@ function ObligationCard({
           </div>
           <ComplianceStatusBadge status={status} />
         </div>
-        <p className="text-body-sm text-ink-secondary">
-          {count} signed event{count === 1 ? "" : "s"} of type{" "}
-          <code className="code-chip">{eventType}</code> on the chain
-        </p>
+        {count === 0 ? (
+          <p className="text-body-sm text-ink-secondary">
+            No events of type <code className="code-chip">{eventType}</code> on
+            the chain yet. GAP closes once a producer emits a signed event with
+            this schema.
+          </p>
+        ) : (
+          <p className="text-body-sm text-ink-secondary">
+            {count} signed event{count === 1 ? "" : "s"} of type{" "}
+            <code className="code-chip">{eventType}</code> on the chain
+          </p>
+        )}
         {latest && (
           <Link
             to={`/events/${latest.hash}`}
