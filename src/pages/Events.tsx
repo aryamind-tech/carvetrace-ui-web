@@ -77,14 +77,23 @@ export default function Events() {
             {events.data.items.length === 0 && (
               <p className="py-12 text-center text-sm text-slate-500">No events match.</p>
             )}
-            {events.data.hasMore && (
-              <div className="mt-4 flex justify-center">
-                <button
-                  className="btn-ghost"
-                  onClick={() => setCursor(events.data.nextCursor)}
-                >
-                  Next page →
-                </button>
+            {events.data.items.length > 0 && (
+              <div className="mt-4 flex items-center justify-between gap-3">
+                <p className="text-xs text-slate-500">
+                  Showing {events.data.items.length} event
+                  {events.data.items.length === 1 ? "" : "s"}
+                  {events.data.hasMore
+                    ? " — more available, click Next to continue"
+                    : " — end of chain"}
+                </p>
+                {events.data.hasMore && (
+                  <button
+                    className="btn-ghost"
+                    onClick={() => setCursor(events.data.nextCursor)}
+                  >
+                    Next page →
+                  </button>
+                )}
               </div>
             )}
           </>
