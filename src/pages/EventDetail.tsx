@@ -7,6 +7,7 @@ import HashDisplay from "@/components/ui/HashDisplay";
 import CryptoProofPanel from "@/components/ui/CryptoProofPanel";
 import type { EventDetailDto } from "@/api/types";
 import { fmtAbsolute } from "@/utils/dates";
+import Skeleton from "@/components/ui/Skeleton";
 
 export default function EventDetail() {
   const { hash } = useParams<{ hash: string }>();
@@ -17,7 +18,15 @@ export default function EventDetail() {
     enabled: !!hash,
   });
 
-  if (event.isLoading) return <p className="text-sm text-slate-500">Loading…</p>;
+  if (event.isLoading)
+    return (
+      <div className="space-y-4" aria-label="Loading event">
+        <Skeleton className="h-8 w-72" />
+        <Skeleton className="h-32 w-full" />
+        <Skeleton className="h-32 w-full" />
+        <Skeleton className="h-48 w-full" />
+      </div>
+    );
   if (event.isError)
     return <p className="text-sm text-rose-600">Could not load event {hash}.</p>;
   if (!event.data) return null;

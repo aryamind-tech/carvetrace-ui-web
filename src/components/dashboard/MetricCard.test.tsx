@@ -23,8 +23,8 @@ describe("MetricCard", () => {
     renderCard({ label: "AI decisions", value: "42", subLabel: "x", loading: true });
     expect(screen.queryByText("42")).toBeNull();
     expect(screen.queryByText("x")).toBeNull();
-    // Loading placeholder is rendered with three middle-dot characters (U+00B7).
-    expect(screen.getByText("···")).toBeInTheDocument();
+    // Skeleton placeholder carries an aria-label for screen readers.
+    expect(screen.getByLabelText(/Loading AI decisions/i)).toBeInTheDocument();
   });
 
   it("surfaces server-unreachable on error", () => {

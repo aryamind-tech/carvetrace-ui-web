@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import clsx from "clsx";
+import Skeleton from "@/components/ui/Skeleton";
 
 /**
  * CARVETRACE.V04.BUSINESS_DASHBOARD Phase 3b — hero metric tile.
@@ -48,7 +49,7 @@ export default function MetricCard({
         {label}
       </p>
       {loading ? (
-        <p className="text-2xl text-slate-300">···</p>
+        <Skeleton className="h-9 w-24" label={`Loading ${label}`} />
       ) : error ? (
         <p className="text-sm text-rose-600">Server unreachable.</p>
       ) : empty ? (

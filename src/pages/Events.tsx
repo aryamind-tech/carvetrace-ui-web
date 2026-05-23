@@ -6,6 +6,7 @@ import Card from "@/components/ui/Card";
 import HashDisplay from "@/components/ui/HashDisplay";
 import type { EventSummaryDto, PageResultDto } from "@/api/types";
 import { fmtRelative } from "@/utils/dates";
+import Skeleton from "@/components/ui/Skeleton";
 
 export default function Events() {
   const [cursor, setCursor] = useState<string | undefined>();
@@ -38,7 +39,13 @@ export default function Events() {
       </div>
 
       <Card>
-        {events.isLoading && <p className="text-sm text-slate-500">Loading…</p>}
+        {events.isLoading && (
+          <div className="space-y-2" aria-label="Loading events">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <Skeleton key={i} className="h-6 w-full" />
+            ))}
+          </div>
+        )}
         {events.isError && <p className="text-sm text-rose-600">Failed to load events.</p>}
         {events.data && (
           <>
