@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { get, post } from "@/api/client";
@@ -88,11 +88,40 @@ export default function Dashboard() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["dashboard", "crypto-state"] }),
   });
 
+  // Auto-run integrity check on mount when the chain has events but no result yet —
+  // a prospect landing on the dashboard expects PASS or FAIL, not a "PENDING" badge
+  // that requires a manual click. The mutation is idempotent and finishes in ms.
+  useEffect(() => {
+    // Auto-run guards :
+    // - chain non-empty (no point checking an empty log)
+    // - integrity result missing (don't re-run if we already have PASS/FAIL)
+    // - not already in flight (Strict Mode double-render protection)
+    // - !isError : if the previous run failed, stop auto-firing — a 500 backend would
+    //   otherwise re-trigger on every re-render and flood the endpoint. Operator
+    //   clicks the manual "Run integrity check now" to retry deliberately.
+    // - role gate : VIEWER without permission falls through silently rather than 403'ing.
+    if (
+      crypto.data &&
+      crypto.data.integrity == null &&
+      (crypto.data.chainHead?.eventCount ?? 0) > 0 &&
+      !runIntegrity.isPending &&
+      !runIntegrity.isError &&
+      canRunIntegrity
+    ) {
+      runIntegrity.mutate();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [crypto.data?.integrity, crypto.data?.chainHead?.eventCount]);
+
   // Hero metrics derived from the same queries (avoid a separate "summary"
   // endpoint — every value here is already on the wire for the charts).
   const totalDecisions = eventsOverTime.data
     ? eventsOverTime.data.buckets.reduce((s, b) => s + b.totalCount, 0)
     : 0;
+  // Treat "first load in flight" and "auto-run firing" as loading, not PENDING — the
+  // PENDING label is reserved for an integrity result that the backend explicitly
+  // returned as pending. Otherwise the MetricCard should show its loading skeleton.
+  const integrityLoading = crypto.isLoading || runIntegrity.isPending;
   const integrityStatus = crypto.data?.integrity?.status ?? "PENDING";
   const integrityTone =
     integrityStatus === "PASS" ? "ok" : integrityStatus === "FAIL" ? "danger" : "neutral";
@@ -140,12 +169,14 @@ export default function Dashboard() {
           subLabel={
             crypto.data?.integrity?.eventsChecked
               ? `${crypto.data.integrity.eventsChecked} events checked`
-              : "not run yet"
+              : runIntegrity.isPending
+                ? "verifying chain…"
+                : "not run yet"
           }
           tone={integrityTone}
           drillTo="/settings"
           drillLabel="System info"
-          loading={crypto.isLoading}
+          loading={integrityLoading}
           error={crypto.isError}
         />
       </div>
