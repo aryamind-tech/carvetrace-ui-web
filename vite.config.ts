@@ -2,6 +2,11 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
 
+// VITE_API_TARGET overrides the dev-server proxy target (default :8080).
+// Use http://localhost:8090 when the AI Act demo's ingestion service holds :8080.
+const apiTarget = process.env.VITE_API_TARGET || "http://localhost:8080";
+const wsTarget = apiTarget.replace(/^http/, "ws");
+
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],
@@ -11,9 +16,9 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      "/api": "http://localhost:8080",
-      "/ws": { target: "ws://localhost:8080", ws: true },
-      "/actuator": "http://localhost:8080",
+      "/api": apiTarget,
+      "/ws": { target: wsTarget, ws: true },
+      "/actuator": apiTarget,
     },
   },
   build: {
