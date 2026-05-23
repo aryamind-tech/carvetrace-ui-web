@@ -4,7 +4,12 @@ import Card from "@/components/ui/Card";
 import PageHeader from "@/components/ui/PageHeader";
 import HashDisplay from "@/components/ui/HashDisplay";
 
-interface SettingsDto {
+export interface TsaProvider {
+  name: string;
+  url: string;
+}
+
+export interface SettingsDto {
   dataPath: string;
   producerId: string;
   shardId: number;
@@ -15,6 +20,7 @@ interface SettingsDto {
   version: string;
   buildTimestamp?: string | null;
   buildCommit?: string | null;
+  cliReportTsaDefaults?: TsaProvider[];
 }
 
 export default function Settings() {

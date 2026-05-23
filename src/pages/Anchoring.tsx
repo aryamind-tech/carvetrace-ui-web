@@ -8,6 +8,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import StatusBadge from "@/components/ui/StatusBadge";
 import CompactEmptyState from "@/components/ui/CompactEmptyState";
 import type { AnchorDto } from "@/api/types";
+import type { SettingsDto } from "@/pages/Settings";
 import { formatDistanceToNow } from "date-fns";
 
 /**
@@ -29,6 +30,16 @@ export default function Anchoring() {
     queryFn: () => get<AnchorDto[]>("/anchors"),
     refetchInterval: 10_000,
   });
+  const settings = useQuery({
+    queryKey: ["settings"],
+    queryFn: () => get<SettingsDto>("/settings"),
+    staleTime: 60_000,
+  });
+  const tsaDefaults = settings.data?.cliReportTsaDefaults ?? [];
+  const tsaDefaultsLabel =
+    tsaDefaults.length > 0
+      ? tsaDefaults.map((p) => p.name).join(" + ")
+      : "DigiCert + Sectigo";
 
   const anchors = list.data ?? [];
   const otsAnchors = anchors.filter((a) => a.tsaProvider.startsWith("OpenTimestamps:"));
@@ -187,7 +198,11 @@ export default function Anchoring() {
         </div>
 
         <div className="grid grid-cols-2 gap-3 rounded-md bg-surface-sunken/60 p-3">
-          <Stat label="Default providers" value="DigiCert + Sectigo" hint="failover" />
+          <Stat
+            label="Default providers"
+            value={tsaDefaultsLabel}
+            hint={tsaDefaults.length > 1 ? "failover" : undefined}
+          />
           <Stat
             label="Per-report override"
             value="--tsa-provider-url"
