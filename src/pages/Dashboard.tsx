@@ -238,34 +238,54 @@ export default function Dashboard() {
       {/* Quick actions + recent events */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card title="Quick actions">
-          <div className="flex flex-col gap-2">
-            <Link to="/ai-decisions" className="btn-primary">
-              Open AI compliance hub
-            </Link>
-            {canGenerateReport && (
-              <Link to="/reports" className="btn-ghost">
-                Generate Annex IV supplement
-              </Link>
-            )}
-            {canRunReconcile && (
-              <Link to="/reconcile" className="btn-ghost">
-                Run reconcile
-              </Link>
-            )}
-            {canVerify && (
-              <Link to="/verify" className="btn-ghost">
-                Verify a file
-              </Link>
-            )}
-            {canRunIntegrity && (
-              <button
-                type="button"
-                onClick={() => runIntegrity.mutate()}
-                disabled={runIntegrity.isPending}
-                className="btn-ghost"
-              >
-                {runIntegrity.isPending ? "Running integrity check…" : "Run integrity check now"}
-              </button>
+          <div className="space-y-4">
+            {/* Operational : day-to-day compliance workflow. */}
+            <div className="space-y-2">
+              <p className="text-eyebrow font-semibold uppercase text-ink-tertiary">
+                Operational
+              </p>
+              <div className="flex flex-col gap-2">
+                <Link to="/ai-decisions" className="btn-primary">
+                  Open AI compliance hub
+                </Link>
+                {canGenerateReport && (
+                  <Link to="/reports" className="btn-ghost">
+                    Generate Annex IV supplement
+                  </Link>
+                )}
+              </div>
+            </div>
+            {/* Forensic : verify cryptographic integrity of artefacts or chain state. */}
+            {(canVerify || canRunReconcile || canRunIntegrity) && (
+              <div className="space-y-2">
+                <p className="text-eyebrow font-semibold uppercase text-ink-tertiary">
+                  Forensic
+                </p>
+                <div className="flex flex-col gap-2">
+                  {canVerify && (
+                    <Link to="/verify" className="btn-ghost">
+                      Verify a file
+                    </Link>
+                  )}
+                  {canRunReconcile && (
+                    <Link to="/reconcile" className="btn-ghost">
+                      Run reconcile
+                    </Link>
+                  )}
+                  {canRunIntegrity && (
+                    <button
+                      type="button"
+                      onClick={() => runIntegrity.mutate()}
+                      disabled={runIntegrity.isPending}
+                      className="btn-ghost"
+                    >
+                      {runIntegrity.isPending
+                        ? "Running integrity check…"
+                        : "Run integrity check now"}
+                    </button>
+                  )}
+                </div>
+              </div>
             )}
           </div>
         </Card>
