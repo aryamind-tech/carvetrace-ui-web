@@ -61,7 +61,12 @@ export default function CryptoStateCompactPanel({ data, loading }: Props) {
             </p>
           </>
         ) : (
-          <p className="text-xs text-slate-500">No anchors yet.</p>
+          <>
+            <p className="text-xs text-slate-500">No anchors yet.</p>
+            <p className="mt-1 text-xs text-slate-400">
+              TSA may be disabled or no report generated.
+            </p>
+          </>
         )}
       </Cell>
 
