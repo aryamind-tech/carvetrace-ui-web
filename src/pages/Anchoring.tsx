@@ -203,6 +203,15 @@ export default function Anchoring() {
           </span>
         </div>
 
+        {!list.isLoading && rfc3161Anchors.length === 0 && (
+          <CompactEmptyState
+            Icon={FileSignature}
+            iconClass="text-icon-crypto"
+            title="No RFC 3161 anchors yet"
+            body="No timestamped reports have landed on this chain. Two reasons are possible : TSA is disabled in this deployment (CARVETRACE_TIMESTAMPING_TSA_ENABLED=false), or no report has been generated yet — each new report embeds a fresh RFC 3161 timestamp on success."
+          />
+        )}
+
         {rfc3161Anchors.length > 0 && (
           <div className="mt-4">
             <p className="mb-2 text-body-sm font-medium text-ink-primary">
