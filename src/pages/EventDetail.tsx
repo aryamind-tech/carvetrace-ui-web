@@ -84,10 +84,31 @@ export default function EventDetail() {
       )}
 
       <Card title="Payload">
-        {e.payloadHex ? (
-          <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-md bg-slate-50 p-4 text-xs dark:bg-slate-800">
-            {e.payloadHex}
-          </pre>
+        {e.payloadPreview ? (
+          <>
+            <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-md bg-slate-50 p-4 text-xs dark:bg-slate-800">
+              {e.payloadPreview}
+            </pre>
+            {e.payloadHex && (
+              <details className="mt-3">
+                <summary className="cursor-pointer text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
+                  Show raw bytes (hex)
+                </summary>
+                <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-all rounded-md bg-slate-100 p-4 text-xs dark:bg-slate-900">
+                  {e.payloadHex}
+                </pre>
+              </details>
+            )}
+          </>
+        ) : e.payloadHex ? (
+          <>
+            <p className="mb-3 text-xs text-slate-500">
+              Payload schema unknown — showing raw bytes.
+            </p>
+            <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-md bg-slate-50 p-4 text-xs dark:bg-slate-800">
+              {e.payloadHex}
+            </pre>
+          </>
         ) : (
           <p className="text-sm text-slate-500">No payload available.</p>
         )}
