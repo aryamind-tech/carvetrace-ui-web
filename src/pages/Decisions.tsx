@@ -14,7 +14,7 @@ import type {
   EventSummaryDto,
   PageResultDto,
 } from "@/api/types";
-import { formatDistanceToNow } from "date-fns";
+import { fmtRelative } from "@/utils/dates";
 
 /**
  * CARVETRACE.V04.BUSINESS_DASHBOARD Phase 3b — decisions drill-down page.
@@ -117,7 +117,7 @@ export default function Decisions() {
                   </td>
                   <td className="py-2">{e.eventType || "—"}</td>
                   <td className="py-2 text-slate-500">
-                    {formatDistanceToNow(new Date(e.hlc), { addSuffix: true })}
+                    {fmtRelative(e.hlc)}
                   </td>
                   <td className="py-2">
                     <HashDisplay value={e.hash} />
@@ -142,7 +142,7 @@ export default function Decisions() {
                 </Link>
                 <span className="text-slate-500">{e.eventType || "—"}</span>
                 <span className="text-slate-500">
-                  {formatDistanceToNow(new Date(e.hlc), { addSuffix: true })}
+                  {fmtRelative(e.hlc)}
                 </span>
               </li>
             ))}

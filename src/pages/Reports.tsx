@@ -5,6 +5,7 @@ import Card from "@/components/ui/Card";
 import VerdictBadge from "@/components/ui/VerdictBadge";
 import { InsufficientPermissions } from "@/components/ui/InsufficientPermissions";
 import { useCanPerform } from "@/contexts/AuthContext";
+import { fmtAbsolute } from "@/utils/dates";
 
 interface ReportJobDto {
   jobId: string;
@@ -194,7 +195,7 @@ export default function Reports() {
             <tbody>
               {history.data.map((j) => (
                 <tr key={j.jobId} className="border-t border-slate-100 dark:border-slate-800">
-                  <td className="py-2 text-slate-500">{new Date(j.submittedAtEpochMs).toLocaleString()}</td>
+                  <td className="py-2 text-slate-500">{fmtAbsolute(j.submittedAtEpochMs)}</td>
                   <td className="py-2">{j.format}</td>
                   <td className="py-2">
                     <VerdictBadge verdict={j.status === "COMPLETED" ? "VERIFIED" : j.status} />

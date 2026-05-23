@@ -9,7 +9,7 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import CompactEmptyState from "@/components/ui/CompactEmptyState";
 import type { AnchorDto } from "@/api/types";
 import type { SettingsDto } from "@/pages/Settings";
-import { formatDistanceToNow } from "date-fns";
+import { fmtAbsolute, fmtDate, fmtRelative } from "@/utils/dates";
 
 /**
  * ANCHOR_SIMPLIFICATION — Timestamping page.
@@ -91,11 +91,7 @@ export default function Anchoring() {
           <div className="grid grid-cols-2 gap-3 rounded-md bg-surface-sunken/60 p-3 md:grid-cols-4">
             <Stat
               label="Last anchor"
-              value={
-                latestOts
-                  ? formatDistanceToNow(new Date(latestOts.anchorTimeHlc), { addSuffix: true })
-                  : "—"
-              }
+              value={latestOts ? fmtRelative(latestOts.anchorTimeHlc) : "—"}
               hint={latestOts ? shortHash(latestOts.chainHeadAtAnchor) : undefined}
             />
             <Stat
@@ -107,9 +103,7 @@ export default function Anchoring() {
               }
               hint={
                 latestBtcConfirmed
-                  ? new Date(latestBtcConfirmed.btcBlockTimeUnix * 1000)
-                      .toISOString()
-                      .slice(0, 10)
+                  ? fmtDate(latestBtcConfirmed.btcBlockTimeUnix * 1000)
                   : "~1–6 h after submission"
               }
               hintLink={
@@ -127,7 +121,7 @@ export default function Anchoring() {
               label="Coverage"
               value={
                 coverageFrom && coverageTo
-                  ? `${new Date(coverageFrom).toISOString().slice(0, 10)} → ${new Date(coverageTo).toISOString().slice(0, 10)}`
+                  ? `${fmtDate(coverageFrom)} → ${fmtDate(coverageTo)}`
                   : "—"
               }
             />
@@ -154,7 +148,7 @@ export default function Anchoring() {
                     className="border-t border-edge-subtle"
                   >
                     <td className="py-2 text-ink-secondary">
-                      {new Date(a.anchorTimeHlc).toLocaleString()}
+                      {fmtAbsolute(a.anchorTimeHlc)}
                     </td>
                     <td className="py-2">
                       <HashDisplay value={a.chainHeadAtAnchor} />
@@ -162,8 +156,7 @@ export default function Anchoring() {
                     <td className="py-2">
                       {a.btcBlockHeight > 0 ? (
                         <span className="font-mono text-xs">
-                          #{a.btcBlockHeight} ·{" "}
-                          {new Date(a.btcBlockTimeUnix * 1000).toISOString().slice(0, 10)}
+                          #{a.btcBlockHeight} · {fmtDate(a.btcBlockTimeUnix * 1000)}
                         </span>
                       ) : (
                         <span className="text-xs text-amber-700 dark:text-amber-300">
@@ -248,7 +241,7 @@ export default function Anchoring() {
                     className="border-t border-edge-subtle"
                   >
                     <td className="py-2 text-ink-secondary">
-                      {new Date(a.anchorTimeHlc).toLocaleString()}
+                      {fmtAbsolute(a.anchorTimeHlc)}
                     </td>
                     <td className="py-2 font-mono text-caption">{a.tsaProvider}</td>
                     <td className="py-2">

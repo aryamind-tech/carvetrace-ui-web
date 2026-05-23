@@ -6,6 +6,7 @@ import Card from "@/components/ui/Card";
 import HashDisplay from "@/components/ui/HashDisplay";
 import CryptoProofPanel from "@/components/ui/CryptoProofPanel";
 import type { EventDetailDto } from "@/api/types";
+import { fmtAbsolute } from "@/utils/dates";
 
 export default function EventDetail() {
   const { hash } = useParams<{ hash: string }>();
@@ -44,7 +45,7 @@ export default function EventDetail() {
         <dl className="space-y-2 text-sm">
           <Row label="Event type">{e.eventType ?? "—"}</Row>
           <Row label="HLC">
-            {new Date(e.hlc).toISOString()} ({e.hlc})
+            {fmtAbsolute(e.hlc)} ({e.hlc})
           </Row>
           <Row label="Schema hash">
             <HashDisplay value={e.schemaHash} />

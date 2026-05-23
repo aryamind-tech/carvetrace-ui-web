@@ -7,6 +7,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import HashDisplay from "@/components/ui/HashDisplay";
 import CryptoProofPanel from "@/components/ui/CryptoProofPanel";
 import type { ReportJobDto } from "@/api/types";
+import { fmtAbsolute } from "@/utils/dates";
 
 /**
  * CARVETRACE.UI.PROD_GRADE_ESSENTIAL F2 — Report search & history.
@@ -154,7 +155,7 @@ export default function ReportsHistory() {
                     <FormatBadge format={j.format} />
                   </td>
                   <td className="py-2 text-xs text-slate-500">
-                    {new Date(j.submittedAtEpochMs).toISOString()}
+                    {fmtAbsolute(j.submittedAtEpochMs)}
                   </td>
                   <td className="py-2">
                     <StatusBadge status={j.status} />

@@ -26,7 +26,7 @@ import type {
   DashboardTypeDistributionDto,
   IntegrityResultDto,
 } from "@/api/types";
-import { formatDistanceToNow } from "date-fns";
+import { fmtRelative } from "@/utils/dates";
 
 /**
  * CARVETRACE.V04.BUSINESS_DASHBOARD Phase 3b — operator's first screen rewritten
@@ -303,7 +303,7 @@ export default function Dashboard() {
                     </td>
                     <td className="py-2">{e.eventType || "—"}</td>
                     <td className="py-2 text-slate-500">
-                      {formatDistanceToNow(new Date(e.hlc), { addSuffix: true })}
+                      {fmtRelative(e.hlc)}
                     </td>
                     <td className="py-2">
                       <HashDisplay value={e.hash} />

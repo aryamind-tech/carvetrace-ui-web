@@ -27,6 +27,7 @@ import type {
   PageResultDto,
   ReportJobDto,
 } from "@/api/types";
+import { fmtAbsolute } from "@/utils/dates";
 
 /**
  * CARVETRACE.UI.PROD_GRADE_ESSENTIAL Phase 7 — Article 12 compliance hub, refactored.
@@ -188,7 +189,7 @@ export default function AiDecisions() {
             <Row label="Status">{latestReport.status}</Row>
             <Row label="Format">{latestReport.format}</Row>
             <Row label="Submitted">
-              {new Date(latestReport.submittedAtEpochMs).toISOString()}
+              {fmtAbsolute(latestReport.submittedAtEpochMs)}
             </Row>
             <Row label="Action">
               <a

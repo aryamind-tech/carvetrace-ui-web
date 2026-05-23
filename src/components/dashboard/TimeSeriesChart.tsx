@@ -9,6 +9,7 @@ import {
   Legend,
 } from "recharts";
 import type { DashboardEventsOverTimeDto } from "@/api/types";
+import { fmtAbsolute } from "@/utils/dates";
 
 /**
  * CARVETRACE.V04.BUSINESS_DASHBOARD Phase 3b — events-per-time-bucket chart.
@@ -97,7 +98,7 @@ export default function TimeSeriesChart({ data, loading }: Props) {
           />
           <YAxis stroke="#94a3b8" tick={{ fontSize: 11 }} allowDecimals={false} />
           <Tooltip
-            labelFormatter={(label) => new Date(label as number).toISOString()}
+            labelFormatter={(label) => fmtAbsolute(label as number)}
             contentStyle={{ fontSize: 12 }}
           />
           <Legend wrapperStyle={{ fontSize: 11 }} />

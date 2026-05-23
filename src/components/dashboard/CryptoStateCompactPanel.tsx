@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import HashDisplay from "@/components/ui/HashDisplay";
 import type { DashboardCryptoStateDto } from "@/api/types";
-import { formatDistanceToNow } from "date-fns";
+import { fmtRelative } from "@/utils/dates";
 
 /**
  * CARVETRACE.V04.BUSINESS_DASHBOARD Phase 3b — compact footer panel composing
@@ -32,7 +32,7 @@ export default function CryptoStateCompactPanel({ data, loading }: Props) {
             <HashDisplay value={data.chainHead.lastHash} truncate={16} />
             {data.chainHead.lastHlc > 0 && (
               <p className="mt-1 text-xs text-slate-500">
-                {formatDistanceToNow(new Date(data.chainHead.lastHlc), { addSuffix: true })}
+                {fmtRelative(data.chainHead.lastHlc)}
               </p>
             )}
           </>

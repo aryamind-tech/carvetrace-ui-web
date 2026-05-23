@@ -5,7 +5,7 @@ import { get } from "@/api/client";
 import Card from "@/components/ui/Card";
 import HashDisplay from "@/components/ui/HashDisplay";
 import type { EventSummaryDto, PageResultDto } from "@/api/types";
-import { formatDistanceToNow } from "date-fns";
+import { fmtRelative } from "@/utils/dates";
 
 export default function Events() {
   const [cursor, setCursor] = useState<string | undefined>();
@@ -62,7 +62,7 @@ export default function Events() {
                     </td>
                     <td className="py-2">{e.eventType ?? "—"}</td>
                     <td className="py-2 text-slate-500">
-                      {formatDistanceToNow(new Date(e.hlc), { addSuffix: true })}
+                      {fmtRelative(e.hlc)}
                     </td>
                     <td className="py-2">
                       <HashDisplay value={e.hash} />
