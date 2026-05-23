@@ -14,6 +14,7 @@ import Reports from "@/pages/Reports";
 import ProveEvent from "@/pages/ProveEvent";
 import Anchoring from "@/pages/Anchoring";
 import Settings from "@/pages/Settings";
+import NotFound from "@/pages/NotFound";
 
 export default function App() {
   return (
@@ -42,7 +43,7 @@ export default function App() {
         <Route path="prove-event" element={<ProveEvent />} />
         <Route path="anchoring" element={<Anchoring />} />
         <Route path="settings" element={<Settings />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   );
