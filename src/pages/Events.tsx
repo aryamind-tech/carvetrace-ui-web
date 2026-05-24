@@ -9,34 +9,72 @@ import { fmtRelative } from "@/utils/dates";
 import Skeleton from "@/components/ui/Skeleton";
 import ErrorState from "@/components/ui/ErrorState";
 
+// HTML datetime-local renders "YYYY-MM-DDTHH:mm" (no seconds, no TZ). Convert to/from epoch-millis
+// for the API query. Empty string ⇄ undefined. Browser interprets the value as LOCAL time ; we
+// convert via `new Date(...)` which uses the browser timezone — acceptable for filtering UX.
+function toEpochMs(local: string): number | undefined {
+  if (!local) return undefined;
+  const t = new Date(local).getTime();
+  return Number.isFinite(t) ? t : undefined;
+}
+
 export default function Events() {
   const [cursor, setCursor] = useState<string | undefined>();
   const [eventType, setEventType] = useState("");
+  const [fromLocal, setFromLocal] = useState("");
+  const [toLocal, setToLocal] = useState("");
+
+  const fromMs = toEpochMs(fromLocal);
+  const toMs = toEpochMs(toLocal);
 
   const events = useQuery({
-    queryKey: ["events", "list", cursor, eventType],
+    queryKey: ["events", "list", cursor, eventType, fromMs, toMs],
     queryFn: () =>
       get<PageResultDto<EventSummaryDto>>("/events", {
         cursor,
         limit: 50,
         type: eventType || undefined,
+        from: fromMs,
+        to: toMs,
       }),
   });
 
+  const resetCursorOn = (setter: (v: string) => void) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    setCursor(undefined);
+    setter(e.target.value);
+  };
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-title-page font-bold">Events</h1>
-        <input
-          type="text"
-          placeholder="Filter by event type…"
-          value={eventType}
-          onChange={(e) => {
-            setCursor(undefined);
-            setEventType(e.target.value);
-          }}
-          className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-slate-700 dark:bg-slate-900"
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="flex items-center gap-1.5 text-xs text-slate-500">
+            From
+            <input
+              type="datetime-local"
+              value={fromLocal}
+              onChange={resetCursorOn(setFromLocal)}
+              className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-slate-700 dark:bg-slate-900"
+            />
+          </label>
+          <label className="flex items-center gap-1.5 text-xs text-slate-500">
+            To
+            <input
+              type="datetime-local"
+              value={toLocal}
+              onChange={resetCursorOn(setToLocal)}
+              className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-slate-700 dark:bg-slate-900"
+            />
+          </label>
+          <input
+            type="text"
+            placeholder="Filter by event type…"
+            value={eventType}
+            onChange={resetCursorOn(setEventType)}
+            className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-slate-700 dark:bg-slate-900"
+          />
+        </div>
       </div>
 
       <Card>
