@@ -1,18 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Search, X } from "lucide-react";
+import { get } from "@/api/client";
+import type { SettingsDto } from "@/pages/Settings";
 
 /**
- * Phase D.1 — per-type payload-field search form. Backed by /api/v1/events/by-field on the
- * server, which scans the `idx:` side-index in the eventLog. Until Phase D.2 wires the write
- * hook, the index is empty and submitting always returns 0 results — the form validates the
- * plumbing.
- *
- * <h2>Schema hex constants</h2>
- *
- * These mirror {@code LifecycleSchemaHashes.AI_INFERENCE / HUMAN_OVERSIGHT} (Java side). Pinned
- * here for the dropdown ; if they ever change the test suite catches the drift via
- * EventQueryServiceTest. Field list intentionally excludes PII (reviewer_id, override_decision,
- * rationale) — see CliPayloadFieldExtractor.java for the rationale.
+ * Payload-field search form (Phase D — backed by /api/v1/events/by-field). Schema dropdown +
+ * per-schema field list are dynamic, sourced from /api/v1/settings.indexableSchemas which the cli
+ * computes off the shared `com.carvetrace.sdk.aiact.AiActIndexableFields` catalog. Adding a new
+ * indexable field on the backend side auto-propagates here at next settings refetch.
  */
 
 export interface FieldQuery {
@@ -21,32 +17,16 @@ export interface FieldQuery {
   value: string;
 }
 
-interface SchemaDef {
-  label: string;
-  hex: string;
-  fields: { name: string; placeholder?: string; choices?: string[] }[];
+interface IndexableField {
+  name: string;
+  choices: string[];
 }
 
-const SCHEMAS: SchemaDef[] = [
-  {
-    label: "AI Inference",
-    hex: "00902b99c6634bf573d1971923443d4699409b0e651f68459dd9eb974f09d494",
-    fields: [
-      { name: "model_id", placeholder: "facebook/bart-large-mnli" },
-      { name: "decision", placeholder: "good fit" },
-    ],
-  },
-  {
-    label: "Human Oversight",
-    hex: "c1b7abe5c79bd169d8ac747234d0b8dafc9bce9e266a89fd733b9f2d0914c531",
-    fields: [
-      {
-        name: "action",
-        choices: ["APPROVE", "OVERRIDE", "ESCALATE", "DEFER"],
-      },
-    ],
-  },
-];
+interface IndexableSchema {
+  hashHex: string;
+  label: string;
+  fields: IndexableField[];
+}
 
 interface Props {
   onSearch: (query: FieldQuery | null) => void;
@@ -54,13 +34,28 @@ interface Props {
 }
 
 export default function PayloadFieldFilter({ onSearch, active }: Props) {
+  const settings = useQuery({
+    queryKey: ["settings"],
+    queryFn: () => get<SettingsDto>("/settings"),
+    staleTime: 60_000,
+  });
+  const schemas: IndexableSchema[] = settings.data?.indexableSchemas ?? [];
+
   const [open, setOpen] = useState(!!active);
-  const [schemaHex, setSchemaHex] = useState(active?.schemaHex ?? SCHEMAS[0].hex);
-  const [field, setField] = useState(active?.field ?? SCHEMAS[0].fields[0].name);
+  const [schemaHex, setSchemaHex] = useState(active?.schemaHex ?? "");
+  const [field, setField] = useState(active?.field ?? "");
   const [value, setValue] = useState(active?.value ?? "");
 
-  const schema = SCHEMAS.find((s) => s.hex === schemaHex) ?? SCHEMAS[0];
-  const fieldDef = schema.fields.find((f) => f.name === field) ?? schema.fields[0];
+  // When the catalog loads (or changes), pin defaults to the first schema/field unless the
+  // operator already picked an active query.
+  useEffect(() => {
+    if (schemas.length === 0) return;
+    if (!schemaHex) setSchemaHex(schemas[0].hashHex);
+    if (!field && schemas[0].fields.length > 0) setField(schemas[0].fields[0].name);
+  }, [schemas, schemaHex, field]);
+
+  const schema = schemas.find((s) => s.hashHex === schemaHex) ?? schemas[0];
+  const fieldDef = schema?.fields.find((f) => f.name === field) ?? schema?.fields[0];
 
   if (!open) {
     return (
@@ -72,6 +67,16 @@ export default function PayloadFieldFilter({ onSearch, active }: Props) {
         <Search size={12} aria-hidden />
         Search by payload field
       </button>
+    );
+  }
+
+  if (schemas.length === 0) {
+    return (
+      <div className="rounded-md border border-edge-subtle bg-surface-muted p-3 text-caption text-ink-secondary">
+        {settings.isLoading
+          ? "Loading payload-field catalog…"
+          : "No indexable schemas advertised by the backend ; the form is unavailable."}
+      </div>
     );
   }
 
@@ -100,36 +105,38 @@ export default function PayloadFieldFilter({ onSearch, active }: Props) {
           <select
             value={schemaHex}
             onChange={(e) => {
-              const next = SCHEMAS.find((s) => s.hex === e.target.value) ?? SCHEMAS[0];
-              setSchemaHex(next.hex);
-              setField(next.fields[0].name);
+              const next = schemas.find((s) => s.hashHex === e.target.value) ?? schemas[0];
+              setSchemaHex(next.hashHex);
+              setField(next.fields[0]?.name ?? "");
             }}
             className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm dark:border-slate-700 dark:bg-slate-900"
           >
-            {SCHEMAS.map((s) => (
-              <option key={s.hex} value={s.hex}>
+            {schemas.map((s) => (
+              <option key={s.hashHex} value={s.hashHex}>
                 {s.label}
               </option>
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-xs text-slate-500">
-          Field
-          <select
-            value={field}
-            onChange={(e) => setField(e.target.value)}
-            className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm dark:border-slate-700 dark:bg-slate-900"
-          >
-            {schema.fields.map((f) => (
-              <option key={f.name} value={f.name}>
-                {f.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        {schema && (
+          <label className="flex flex-col gap-1 text-xs text-slate-500">
+            Field
+            <select
+              value={field}
+              onChange={(e) => setField(e.target.value)}
+              className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm dark:border-slate-700 dark:bg-slate-900"
+            >
+              {schema.fields.map((f) => (
+                <option key={f.name} value={f.name}>
+                  {f.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className="flex flex-col gap-1 text-xs text-slate-500">
           Value
-          {fieldDef.choices ? (
+          {fieldDef && fieldDef.choices.length > 0 ? (
             <select
               value={value}
               onChange={(e) => setValue(e.target.value)}
@@ -146,7 +153,6 @@ export default function PayloadFieldFilter({ onSearch, active }: Props) {
             <input
               type="text"
               value={value}
-              placeholder={fieldDef.placeholder}
               onChange={(e) => setValue(e.target.value)}
               className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm dark:border-slate-700 dark:bg-slate-900"
             />
@@ -166,8 +172,8 @@ export default function PayloadFieldFilter({ onSearch, active }: Props) {
         </button>
       </div>
       <p className="text-caption text-ink-tertiary">
-        Lookup hits the payload-field side-index. Empty results may mean the chain has no events
-        of this schema/field/value, or that the index has not been backfilled yet (Phase D.2).
+        Lookup hits the payload-field side-index. Empty results may mean the chain has no events of
+        this schema/field/value, or that the index has not been backfilled yet for older events.
       </p>
     </div>
   );

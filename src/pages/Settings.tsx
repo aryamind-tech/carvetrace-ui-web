@@ -9,6 +9,17 @@ export interface TsaProvider {
   url: string;
 }
 
+export interface IndexableField {
+  name: string;
+  choices: string[];
+}
+
+export interface IndexableSchema {
+  hashHex: string;
+  label: string;
+  fields: IndexableField[];
+}
+
 export interface SettingsDto {
   dataPath: string;
   producerId: string;
@@ -21,6 +32,7 @@ export interface SettingsDto {
   buildTimestamp?: string | null;
   buildCommit?: string | null;
   cliReportTsaDefaults?: TsaProvider[];
+  indexableSchemas?: IndexableSchema[];
 }
 
 export default function Settings() {
