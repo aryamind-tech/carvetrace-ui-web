@@ -134,7 +134,7 @@ describe("CoverageReport F3", () => {
           evidenceEventHashes: ["b".repeat(64)],
         },
       ],
-      downloadUrl: "/audits/article-12/" + "a".repeat(64) + "/download",
+      downloadUrl: "/audits/ai-evidence/" + "a".repeat(64) + "/download",
     } as never);
     renderPage();
     fireEvent.click(screen.getByText(/Run audit/i));
@@ -143,7 +143,7 @@ describe("CoverageReport F3", () => {
     expect(screen.getByText(/Chain emission/i)).toBeInTheDocument();
     expect(screen.getByText(/BiometricMatchEvent/i)).toBeInTheDocument();
     expect(postSpy).toHaveBeenCalledWith(
-      "/audits/article-12",
+      "/audits/ai-evidence",
       expect.objectContaining({ articles: ["all"], format: "pdf" }),
     );
   });
@@ -165,7 +165,7 @@ describe("CoverageReport F3", () => {
           evidenceEventHashes: [],
         },
       ],
-      downloadUrl: "/audits/article-12/foo/download",
+      downloadUrl: "/audits/ai-evidence/foo/download",
     } as never);
     renderPage();
     fireEvent.click(screen.getByText(/Run audit/i));

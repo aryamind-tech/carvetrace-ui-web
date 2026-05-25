@@ -49,7 +49,7 @@ describe("Moment 1 — Monthly compliance routine", () => {
         recommendation: "",
         evidenceEventHashes: [],
       })),
-      downloadUrl: "/audits/article-12/" + "a".repeat(64) + "/download",
+      downloadUrl: "/audits/ai-evidence/" + "a".repeat(64) + "/download",
     } as never);
 
     renderJourneyAt("/ai-decisions/audit");
@@ -58,7 +58,7 @@ describe("Moment 1 — Monthly compliance routine", () => {
     expect(await screen.findByText(/7\/7 articles covered/i)).toBeInTheDocument();
     expect(screen.getByText(/Download signed report/i)).toBeInTheDocument();
     expect(post).toHaveBeenCalledWith(
-      "/audits/article-12",
+      "/audits/ai-evidence",
       expect.objectContaining({ articles: ["all"], format: "pdf" }),
     );
   });

@@ -28,7 +28,7 @@ export default function CoverageReport() {
   const [tsaAnchorNow, setTsaAnchorNow] = useState(false);
 
   const audit = useMutation<Article12AuditResultDto, Error, Article12AuditRequestDto>({
-    mutationFn: (req) => post<Article12AuditResultDto>("/audits/article-12", req),
+    mutationFn: (req) => post<Article12AuditResultDto>("/audits/ai-evidence", req),
   });
 
   const toggleArticle = (a: string) => {
