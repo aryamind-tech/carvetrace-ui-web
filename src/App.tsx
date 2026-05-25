@@ -8,8 +8,6 @@ import Decisions from "@/pages/Decisions";
 import Events from "@/pages/Events";
 import EventDetail from "@/pages/EventDetail";
 import Verify from "@/pages/Verify";
-import Reconcile from "@/pages/Reconcile";
-import ReconcileResult from "@/pages/ReconcileResult";
 import Reports from "@/pages/Reports";
 import ProveEvent from "@/pages/ProveEvent";
 import Anchoring from "@/pages/Anchoring";
@@ -37,8 +35,6 @@ export default function App() {
         <Route path="reports/history" element={<ReportsHistory />} />
         <Route path="events/:hash" element={<EventDetail />} />
         <Route path="verify" element={<Verify />} />
-        <Route path="reconcile" element={<Reconcile />} />
-        <Route path="reconcile/:jobId" element={<ReconcileResult />} />
         <Route path="reports" element={<Reports />} />
         <Route path="prove-event" element={<ProveEvent />} />
         <Route path="anchoring" element={<Anchoring />} />

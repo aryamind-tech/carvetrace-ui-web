@@ -37,7 +37,6 @@ import { fmtRelative } from "@/utils/dates";
  * (Phase 3a backend).
  */
 export default function Dashboard() {
-  const canRunReconcile = useCanPerform("run_reconcile");
   const canGenerateReport = useCanPerform("generate_report");
   const canVerify = useCanPerform("verify_file");
   const canRunIntegrity = useCanPerform("run_integrity_check");
@@ -256,7 +255,7 @@ export default function Dashboard() {
               </div>
             </div>
             {/* Forensic : verify cryptographic integrity of artefacts or chain state. */}
-            {(canVerify || canRunReconcile || canRunIntegrity) && (
+            {(canVerify || canRunIntegrity) && (
               <div className="space-y-2">
                 <p className="text-eyebrow font-semibold uppercase text-ink-tertiary">
                   Forensic
@@ -265,11 +264,6 @@ export default function Dashboard() {
                   {canVerify && (
                     <Link to="/verify" className="btn-ghost">
                       Verify a file
-                    </Link>
-                  )}
-                  {canRunReconcile && (
-                    <Link to="/reconcile" className="btn-ghost">
-                      Run reconcile
                     </Link>
                   )}
                   {canRunIntegrity && (

@@ -30,11 +30,11 @@ interface NavGroup {
 /**
  * CARVETRACE.UI.GRADIENT_AND_CLEANUP — sidebar trimmed for v0.3 strategy.
  *
- * Verify, Reconcile, Prove event REMOVED from the sidebar. Their routes
+ * Verify and Prove event REMOVED from the sidebar. Their routes
  * remain accessible by direct URL ; Verify is reached via the
  * "Verify external file" Quick Action on the AI Compliance hub (tighter
  * narrative — Verify is an AI Decision Evidence platform, not a generic admin
- * function). Reconcile and Prove event are CLI-only forensic paths.
+ * function). Prove event is a CLI-only forensic path.
  */
 const GROUPS: NavGroup[] = [
   {

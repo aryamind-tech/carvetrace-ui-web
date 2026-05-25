@@ -147,34 +147,6 @@ export interface PublisherStatusDto {
   lastFailureAt: string | null;
 }
 
-export interface ReconcileResultDto {
-  verdict: string;
-  exitCode: number;
-  ctpRecordsCount: number;
-  sourceRecordsCount: number;
-  matchedCount: number;
-  anomaliesCount: number;
-  anomalies: Array<{
-    type: string;
-    description: string;
-    eventHash?: string;
-    txId?: string;
-    details: Record<string, string>;
-  }>;
-  article12Coverage: Record<string, string>;
-}
-
-export interface ReconcileJobDto {
-  jobId: string;
-  status: "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED";
-  message?: string;
-  submittedAtEpochMs: number;
-  startedAtEpochMs?: number;
-  completedAtEpochMs?: number;
-  progressPercent?: number;
-  result?: ReconcileResultDto;
-}
-
 // CARVETRACE.V04.BUSINESS_DASHBOARD Phase 3b — dashboard DTO contracts. Keep in sync
 // with the Java DTOs in com.carvetrace.cli.server.dto.Dashboard*.
 

@@ -39,7 +39,6 @@ describe("AuthContext", () => {
       permittedOperations: [
         "view_events",
         "verify_file",
-        "run_reconcile",
         "generate_report",
         "generate_spotlight",
       ],
@@ -64,12 +63,12 @@ describe("AuthContext", () => {
   it("useCanPerform returns true for permitted operations", async () => {
     render(
       <Wrapper>
-        <OpProbe op="run_reconcile" />
+        <OpProbe op="verify_file" />
         <OpProbe op="generate_report" />
       </Wrapper>,
     );
     await waitFor(() => {
-      expect(screen.getByTestId("can-run_reconcile")).toHaveTextContent("yes");
+      expect(screen.getByTestId("can-verify_file")).toHaveTextContent("yes");
       expect(screen.getByTestId("can-generate_report")).toHaveTextContent("yes");
     });
   });

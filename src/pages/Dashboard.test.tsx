@@ -132,23 +132,20 @@ describe("Dashboard (Phase 3b operational metrics)", () => {
     await waitFor(() => {
       expect(screen.getByText(/Quick actions/i)).toBeInTheDocument();
     });
-    expect(screen.queryByText(/Run reconcile/i)).toBeNull();
     expect(screen.queryByText(/Generate Annex IV/i)).toBeNull();
     expect(screen.getByText(/Verify a file/i)).toBeInTheDocument();
     expect(screen.getByText(/Open AI compliance hub/i)).toBeInTheDocument();
   });
 
-  it("OPERATOR sees Run reconcile, Generate report, and Run integrity actions", async () => {
+  it("OPERATOR sees Generate report and Run integrity actions", async () => {
     vi.spyOn(authCtx, "useCanPerform").mockImplementation(
       (op: string) =>
-        op === "run_reconcile" ||
         op === "generate_report" ||
         op === "verify_file" ||
         op === "run_integrity_check",
     );
     renderDashboard();
     await waitFor(() => {
-      expect(screen.getByText(/Run reconcile/i)).toBeInTheDocument();
       expect(screen.getByText(/Generate Annex IV/i)).toBeInTheDocument();
       expect(screen.getByText(/Run integrity check now/i)).toBeInTheDocument();
     });

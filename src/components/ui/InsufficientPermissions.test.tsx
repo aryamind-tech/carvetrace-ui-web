@@ -12,10 +12,10 @@ describe("InsufficientPermissions", () => {
       permittedOperations: ["view_events"],
     });
 
-    render(<InsufficientPermissions requiredRole="OPERATOR" operation="run_reconcile" />);
+    render(<InsufficientPermissions requiredRole="OPERATOR" operation="generate_report" />);
     expect(screen.getByText(/OPERATOR/)).toBeInTheDocument();
     expect(screen.getByText(/VIEWER/)).toBeInTheDocument();
-    expect(screen.getByText(/run_reconcile/)).toBeInTheDocument();
+    expect(screen.getByText(/generate_report/)).toBeInTheDocument();
     expect(screen.getByText(/viewer@example.com/)).toBeInTheDocument();
   });
 
