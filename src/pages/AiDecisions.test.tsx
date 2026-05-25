@@ -23,22 +23,21 @@ describe("AiDecisions hub", () => {
     vi.restoreAllMocks();
   });
 
-  it("renders Article 12 obligation cards by signed-artefact (post Phase 7 refonte)", async () => {
+  it("renders obligation cards by signed-artefact (function-named, no article labels)", async () => {
     vi.spyOn(apiClient, "get").mockResolvedValue({
       totalEvents: 0,
       eventsByType: {},
       items: [],
     } as never);
     renderPage();
-    // CARVETRACE.V04.REBRAND Phase 4 — page title renamed "AI Act compliance" → "AI Decisions".
     expect(await screen.findByText(/AI Decisions/i)).toBeInTheDocument();
-    expect(screen.getByText(/Latest model registered/i)).toBeInTheDocument();
-    expect(screen.getByText(/Latest dataset referenced/i)).toBeInTheDocument();
-    expect(screen.getByText(/Latest bias monitoring/i)).toBeInTheDocument();
-    expect(screen.getByText(/Latest AI session/i)).toBeInTheDocument();
-    expect(screen.getByText(/Active retention policy/i)).toBeInTheDocument();
-    // Quick actions point at signed-artefact workflows (PageHeader action + Quick actions card render the same CTA)
-    // Phase 4 — button text "Run Article 12 audit" → "Generate coverage report".
+    // Cards are named for the function they attest, no article labels (Article 12 / Annex IV
+    // mapping belongs in the coverage report, not on the dashboard surface).
+    expect(screen.getByText(/^Model registration$/i)).toBeInTheDocument();
+    expect(screen.getByText(/^Dataset reference$/i)).toBeInTheDocument();
+    expect(screen.getByText(/^Bias monitoring$/i)).toBeInTheDocument();
+    expect(screen.getByText(/^AI session$/i)).toBeInTheDocument();
+    expect(screen.getByText(/^Retention policy$/i)).toBeInTheDocument();
     expect(screen.getAllByText(/Generate coverage report/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/View all reports/i)).toBeInTheDocument();
   });
@@ -95,7 +94,7 @@ describe("AiDecisions hub", () => {
       await screen.findByText(/No AI Act events yet/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/No Article 12 audit yet/i),
+      screen.getByText(/No coverage report yet/i),
     ).toBeInTheDocument();
   });
 });

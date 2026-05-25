@@ -118,8 +118,7 @@ export default function AiDecisions() {
           Icon={Cpu}
           iconClass="text-icon-info"
           iconBgClass="bg-blue-50"
-          article="Article 12.1 + Annex IV §1"
-          title="Latest model registered"
+          title="Model registration"
           eventType="ai.model.registration"
           count={eventsByType["ai.model.registration"] ?? 0}
           latest={latestByType["ai.model.registration"]}
@@ -128,8 +127,7 @@ export default function AiDecisions() {
           Icon={Database}
           iconClass="text-icon-info"
           iconBgClass="bg-blue-50"
-          article="Annex IV §2"
-          title="Latest dataset referenced"
+          title="Dataset reference"
           eventType="ai.dataset.reference"
           count={eventsByType["ai.dataset.reference"] ?? 0}
           latest={latestByType["ai.dataset.reference"]}
@@ -138,8 +136,7 @@ export default function AiDecisions() {
           Icon={Activity}
           iconClass="text-icon-crypto"
           iconBgClass="bg-violet-50"
-          article="Article 15"
-          title="Latest bias monitoring"
+          title="Bias monitoring"
           eventType="ai.bias.monitoring"
           count={eventsByType["ai.bias.monitoring"] ?? 0}
           latest={latestByType["ai.bias.monitoring"]}
@@ -148,8 +145,7 @@ export default function AiDecisions() {
           Icon={User}
           iconClass="text-icon-neutral"
           iconBgClass="bg-zinc-100"
-          article="Article 12.2(a)"
-          title="Latest AI session"
+          title="AI session"
           eventType="ai.session.started"
           count={eventsByType["ai.session.started"] ?? 0}
           latest={latestByType["ai.session.started"]}
@@ -158,8 +154,7 @@ export default function AiDecisions() {
           Icon={Lock}
           iconClass="text-icon-warning"
           iconBgClass="bg-amber-50"
-          article="Article 12.3"
-          title="Active retention policy"
+          title="Retention policy"
           eventType="lifecycle.retention.policy.declaration"
           count={eventsByType["lifecycle.retention.policy.declaration"] ?? 0}
           latest={latestByType["lifecycle.retention.policy.declaration"]}
@@ -168,8 +163,7 @@ export default function AiDecisions() {
           Icon={Fingerprint}
           iconClass="text-icon-archive"
           iconBgClass="bg-indigo-50"
-          article="Article 12.2(c) + 12.4"
-          title="Latest biometric match"
+          title="Biometric match"
           eventType="ai.biometric.match"
           count={eventsByType["ai.biometric.match"] ?? 0}
           latest={latestByType["ai.biometric.match"]}
@@ -185,8 +179,8 @@ export default function AiDecisions() {
         {!latestReport && (
           <EmptyState
             Icon={FileText}
-            title="No Article 12 audit yet"
-            description="Run your first compliance audit to produce a signed Article12CoverageReport."
+            title="No coverage report yet"
+            description="Run your first audit to produce a signed coverage report."
             action={
               <Link to="/ai-decisions/audit" className="btn-primary">
                 Generate coverage report
@@ -269,7 +263,6 @@ interface ObligationProps {
   iconClass: string;
   /** Tinted background circle behind the icon (e.g. `bg-amber-50`). */
   iconBgClass: string;
-  article: string;
   title: string;
   eventType: string;
   count: number;
@@ -281,7 +274,6 @@ function ObligationCard({
   Icon,
   iconClass,
   iconBgClass,
-  article,
   title,
   eventType,
   count,
@@ -305,7 +297,6 @@ function ObligationCard({
               <Icon size={18} strokeWidth={1.5} className={iconClass} aria-hidden />
             </div>
             <div className="space-y-0.5">
-              <p className="eyebrow">{article}</p>
               <h3 className="font-display text-title-card font-semibold tracking-tight text-ink-primary">
                 {title}
               </h3>
