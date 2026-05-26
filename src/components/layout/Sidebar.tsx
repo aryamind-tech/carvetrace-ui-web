@@ -69,8 +69,8 @@ export default function Sidebar() {
       <div className="mb-6 flex items-center gap-2.5 px-2">
         <img src="/favicon.svg" alt="" width={26} height={26} />
         <div className="flex flex-col leading-tight">
-          <span className="font-display text-base font-semibold tracking-tight text-ink-primary">
-            CarveTrace
+          <span className="font-display text-base tracking-tight text-ink-primary">
+            <span className="font-normal">Carve</span><span className="font-semibold">Trace</span>
           </span>
           <span className="font-mono text-[10px] uppercase tracking-wider-uppercase text-ink-tertiary">
             v{pkg.version}
