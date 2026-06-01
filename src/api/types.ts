@@ -68,7 +68,7 @@ export interface Article12AuditRequestDto {
   fromHlc: number;
   toHlc: number;
   articles: string[]; // ["all"] or specific
-  format: "pdf" | "html" | "md" | "json";
+  format: "pdf" | "html" | "md" | "json" | "xml";
   tsaAnchorNow: boolean;
 }
 

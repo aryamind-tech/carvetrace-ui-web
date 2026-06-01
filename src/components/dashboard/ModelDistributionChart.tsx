@@ -31,10 +31,15 @@ export default function ModelDistributionChart({ data, loading }: Props) {
   const rows = [...data.models]
     .sort((a, b) => b.count - a.count)
     .slice(0, 8)
-    .map((m) => ({
-      name: `${m.modelId}${m.modelVersion ? "@" + m.modelVersion : ""}`,
-      count: m.count,
-    }));
+    .map((m) => {
+      // AiInferenceEventDecoder fills Actor.version with the hex of model_version_hash (a
+      // 64-char hex string) when there's no semver — readable in a tooltip, illegible as
+      // a Y-axis label. Strip it from the visible name ; keep modelId clean.
+      const versionSuffix =
+        m.modelVersion && !isHexHash(m.modelVersion) ? "@" + m.modelVersion : "";
+      const displayName = m.modelId || "(unspecified)";
+      return { name: `${displayName}${versionSuffix}`, count: m.count };
+    });
   return (
     <div data-testid="model-distribution-chart">
       <div className="h-56 w-full">
@@ -63,4 +68,8 @@ export default function ModelDistributionChart({ data, loading }: Props) {
       </p>
     </div>
   );
+}
+
+function isHexHash(s: string): boolean {
+  return s.length === 64 && /^[0-9a-f]+$/i.test(s);
 }

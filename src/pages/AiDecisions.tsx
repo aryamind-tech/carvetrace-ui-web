@@ -73,7 +73,7 @@ export default function AiDecisions() {
         title="AI Decisions"
         subtitle="Every status below is attributable to a signed event or signed report on the chain."
         actions={
-          <Link to="/ai-decisions/audit" className="btn-primary">
+          <Link to="/ai-decisions/coverage-report" className="btn-primary">
             Generate coverage report
           </Link>
         }
@@ -93,7 +93,7 @@ export default function AiDecisions() {
 
       <Card title="Quick actions">
         <div className="flex flex-wrap gap-2 text-sm">
-          <Link to="/ai-decisions/audit" className="btn-primary">
+          <Link to="/ai-decisions/coverage-report" className="btn-primary">
             Generate coverage report
           </Link>
           <Link to="/reports" className="btn-ghost">
@@ -172,7 +172,7 @@ export default function AiDecisions() {
       </div>
 
       <Card title="Latest coverage report" action={
-        <Link to="/ai-decisions/audit" className="text-xs text-accent hover:underline">
+        <Link to="/ai-decisions/coverage-report" className="text-xs text-accent hover:underline">
           Run new audit
         </Link>
       }>
@@ -182,7 +182,7 @@ export default function AiDecisions() {
             title="No coverage report yet"
             description="Run your first audit to produce a signed coverage report."
             action={
-              <Link to="/ai-decisions/audit" className="btn-primary">
+              <Link to="/ai-decisions/coverage-report" className="btn-primary">
                 Generate coverage report
               </Link>
             }
@@ -200,7 +200,7 @@ export default function AiDecisions() {
             </Row>
             <Row label="Action">
               <a
-                href={`/api/v1${latestReport.downloadUrl}`}
+                href={latestReport.downloadUrl}
                 className="text-xs text-accent hover:underline"
               >
                 Download

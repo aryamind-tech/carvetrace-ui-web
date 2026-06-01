@@ -204,7 +204,7 @@ export default function Dashboard() {
           <DonutChart
             data={
               typeDistribution.data?.eventTypes.map((e) => ({
-                label: shortenType(e.eventType),
+                label: e.eventType || "untyped",
                 value: e.count,
               })) ?? []
             }
@@ -214,10 +214,12 @@ export default function Dashboard() {
         <Card title="Decision outcomes">
           <DonutChart
             data={
-              typeDistribution.data?.outcomes.map((o) => ({
-                label: o.outcome,
-                value: o.count,
-              })) ?? []
+              typeDistribution.data?.outcomes
+                .filter((o) => !o.outcome.startsWith("undecoded_schema_hash="))
+                .map((o) => ({
+                  label: o.outcome,
+                  value: o.count,
+                })) ?? []
             }
             loading={typeDistribution.isLoading}
             caveat={
@@ -338,6 +340,3 @@ export default function Dashboard() {
   );
 }
 
-function shortenType(typeHash: string): string {
-  return typeHash.length > 10 ? typeHash.slice(0, 8) + "…" : typeHash || "untyped";
-}

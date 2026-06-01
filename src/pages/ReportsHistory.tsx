@@ -168,7 +168,7 @@ export default function ReportsHistory() {
                   </td>
                   <td className="py-2 text-right">
                     <a
-                      href={`/api/v1${j.downloadUrl}`}
+                      href={j.downloadUrl}
                       className="text-xs text-accent hover:underline"
                       onClick={(ev) => ev.stopPropagation()}
                     >
@@ -190,7 +190,7 @@ export default function ReportsHistory() {
           />
           <div className="mt-4 flex gap-2">
             <a
-              href={`/api/v1${selected.downloadUrl}`}
+              href={selected.downloadUrl}
               className="btn-primary"
             >
               Download {selected.format?.toUpperCase()}

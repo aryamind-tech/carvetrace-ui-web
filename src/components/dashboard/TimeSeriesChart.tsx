@@ -119,5 +119,10 @@ export default function TimeSeriesChart({ data, loading }: Props) {
 }
 
 function shortenType(typeHash: string): string {
-  return typeHash.length > 10 ? typeHash.slice(0, 8) + "…" : typeHash || "untyped";
+  // Only truncate when the value is a clearly-hex schema_hash (the classifier-unified
+  // path emits readable labels like "ai.inference" / "ai.oversight" — keep those whole).
+  if (typeHash.length === 64 && /^[0-9a-f]+$/i.test(typeHash)) {
+    return typeHash.slice(0, 8) + "…";
+  }
+  return typeHash || "untyped";
 }

@@ -24,7 +24,7 @@ export default function CoverageReport() {
   const [fromIso, setFromIso] = useState(new Date(DEFAULT_FROM_MS).toISOString().slice(0, 16));
   const [toIso, setToIso] = useState(new Date().toISOString().slice(0, 16));
   const [selectedArticles, setSelectedArticles] = useState<string[]>(["all"]);
-  const [format, setFormat] = useState<"pdf" | "html" | "md" | "json">("pdf");
+  const [format, setFormat] = useState<"pdf" | "html" | "md" | "json" | "xml">("pdf");
   const [tsaAnchorNow, setTsaAnchorNow] = useState(false);
 
   const audit = useMutation<Article12AuditResultDto, Error, Article12AuditRequestDto>({
@@ -128,13 +128,16 @@ export default function CoverageReport() {
               Output format
               <select
                 value={format}
-                onChange={(e) => setFormat(e.target.value as "pdf" | "html" | "md" | "json")}
+                onChange={(e) =>
+                  setFormat(e.target.value as "pdf" | "html" | "md" | "json" | "xml")
+                }
                 className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-sm dark:border-slate-700 dark:bg-slate-800"
               >
                 <option value="pdf">PDF</option>
                 <option value="html">HTML</option>
                 <option value="md">Markdown</option>
                 <option value="json">JSON</option>
+                <option value="xml">XML (signed envelope)</option>
               </select>
             </label>
             <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
@@ -419,7 +422,7 @@ function ResultsView({
             </p>
           </div>
           <div className="flex flex-col gap-2">
-            <a href={`/api/v1${result.downloadUrl}`} className="btn-primary">
+            <a href={result.downloadUrl} className="btn-primary">
               Download signed report
             </a>
             <button type="button" onClick={onReset} className="btn-ghost">
