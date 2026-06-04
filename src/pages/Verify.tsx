@@ -58,7 +58,13 @@ export default function Verify() {
           <Upload size={28} className="text-icon-info" strokeWidth={1.5} />
           <strong className="mt-2 text-title-card font-semibold">Drop a CarveTrace artefact</strong>
           <p className="text-body-sm text-slate-500">
-            PDF / HTML / Markdown / JSON / .ctp — verification runs entirely on the local server.
+            {/* CARVETRACE.FORGEABILITY Phase U5 (2026-06-04) — .ctp removed from the
+                hint. The legacy .ctp witness format was retired 2026-05-21 ; the WASM
+                verifier explicitly disowns it (verify-wasm/web/main.js:113-120). The
+                server /verify endpoint still parses .ctp opaquely but this surface
+                presents itself as the "CarveTrace artefact" verify path — mixing the
+                two would confuse a prospect. Drop .ctp from the picker and the hint. */}
+            PDF / HTML / Markdown / JSON — verification runs entirely on the local server.
           </p>
           <button
             type="button"
@@ -71,7 +77,7 @@ export default function Verify() {
             ref={fileInput}
             type="file"
             className="hidden"
-            accept=".pdf,.html,.md,.json,.ctp,application/octet-stream"
+            accept=".pdf,.html,.md,.json,application/octet-stream"
             onChange={(e) => {
               const f = e.target.files?.[0];
               if (f) handleFile(f);
