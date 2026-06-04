@@ -281,7 +281,12 @@ function ObligationCard({
   hideWhenEmpty,
 }: ObligationProps) {
   if (hideWhenEmpty && count === 0) return null;
-  const status: ComplianceStatus = count > 0 ? "COVERED" : "GAP";
+  // CARVETRACE.UI.LAW_INDEPENDENCE Phase 1 (Tier 0 truth) — presence ≠ verified.
+  // /chain/stats tallies events by schema_hash ; it does NOT run the chain-
+  // resolved audits the bundled verifier runs. PRESENT is the honest label for
+  // "events of this type exist" ; VERIFIED comes from CoverageReport (which
+  // calls the chain-resolved Article12VerdictComputer.computeWithChain).
+  const status: ComplianceStatus = count > 0 ? "PRESENT" : "GAP";
   const variant = latest ? "interactive" : "default";
   return (
     <Card
@@ -307,13 +312,16 @@ function ObligationCard({
         {count === 0 ? (
           <p className="text-body-sm text-ink-secondary">
             No events of type <code className="code-chip">{eventType}</code> on
-            the chain yet. GAP closes once a producer emits a signed event with
-            this schema.
+            the chain yet. Status closes once a producer emits a signed event
+            with this schema.
           </p>
         ) : (
           <p className="text-body-sm text-ink-secondary">
             {count} signed event{count === 1 ? "" : "s"} of type{" "}
-            <code className="code-chip">{eventType}</code> on the chain
+            <code className="code-chip">{eventType}</code> on the chain.
+            Chain-resolved verification (binding, precedence, producer match) is
+            run by the bundled verifier — see the evidence-coverage audit for
+            the VERIFIED verdict.
           </p>
         )}
         {latest && (

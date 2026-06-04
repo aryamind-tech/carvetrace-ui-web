@@ -66,8 +66,12 @@ export default function ArticleVerdictCard({ verdict }: Props) {
 
 function mapVerdictToStatus(verdict: string): ComplianceStatus {
   switch (verdict) {
+    // CARVETRACE.UI.LAW_INDEPENDENCE Phase 1 (Tier 0 truth) — the verdict
+    // computer's "COVERED" string IS the chain-resolved binding/precedence
+    // verdict (post-U1 Article12VerdictComputer.computeWithChain). Surface
+    // it as VERIFIED so the chip's wording matches what was actually proven.
     case "COVERED":
-      return "COVERED";
+      return "VERIFIED";
     case "PARTIAL":
       return "PARTIAL";
     case "GAP":

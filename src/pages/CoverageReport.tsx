@@ -413,7 +413,7 @@ function ResultsView({
               <ComplianceStatusBadge
                 status={
                   result.overallStatus === "COVERED"
-                    ? "COVERED"
+                    ? "VERIFIED"
                     : result.overallStatus === "PARTIAL"
                     ? "PARTIAL"
                     : "GAP"
