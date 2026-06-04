@@ -132,7 +132,7 @@ describe("Dashboard (Phase 3b operational metrics)", () => {
     await waitFor(() => {
       expect(screen.getByText(/Quick actions/i)).toBeInTheDocument();
     });
-    expect(screen.queryByText(/Generate Annex IV/i)).toBeNull();
+    expect(screen.queryByText(/Generate audit-trail supplement/i)).toBeNull();
     expect(screen.getByText(/Verify a file/i)).toBeInTheDocument();
     expect(screen.getByText(/Open AI compliance hub/i)).toBeInTheDocument();
   });
@@ -146,7 +146,7 @@ describe("Dashboard (Phase 3b operational metrics)", () => {
     );
     renderDashboard();
     await waitFor(() => {
-      expect(screen.getByText(/Generate Annex IV/i)).toBeInTheDocument();
+      expect(screen.getByText(/Generate audit-trail supplement/i)).toBeInTheDocument();
       expect(screen.getByText(/Run integrity check now/i)).toBeInTheDocument();
     });
   });

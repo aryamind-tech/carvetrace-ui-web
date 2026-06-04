@@ -40,6 +40,14 @@ export default function ModelDistributionChart({ data, loading }: Props) {
       const displayName = m.modelId || "(unspecified)";
       return { name: `${displayName}${versionSuffix}`, count: m.count };
     });
+  // CARVETRACE.UI.LAW_INDEPENDENCE Phase 2 — left-axis label width sized to the
+  // longest model identifier in the row set so identifiers like
+  // "facebook/bart-large-mnli" aren't truncated to "ebook/bart-large-mnli". A
+  // tighter heuristic than just bumping a constant : ~7px per char at 11px
+  // font + 16px gutter, clamped to a reasonable max so a pathological label
+  // doesn't eat the bar area.
+  const longestName = rows.reduce((m, r) => Math.max(m, r.name.length), 0);
+  const yAxisWidth = Math.min(Math.max(longestName * 7 + 16, 120), 260);
   return (
     <div data-testid="model-distribution-chart">
       <div className="h-56 w-full">
@@ -56,7 +64,7 @@ export default function ModelDistributionChart({ data, loading }: Props) {
               dataKey="name"
               stroke="#94a3b8"
               tick={{ fontSize: 11 }}
-              width={120}
+              width={yAxisWidth}
             />
             <Tooltip contentStyle={{ fontSize: 12 }} />
             <Bar dataKey="count" fill="#3b82f6" radius={[0, 4, 4, 0]} />

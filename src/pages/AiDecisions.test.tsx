@@ -56,7 +56,7 @@ describe("AiDecisions hub", () => {
     });
   });
 
-  it("shows COVERED when AI Act events exist", async () => {
+  it("shows PRESENT when events of registered types exist (presence-only signal)", async () => {
     vi.spyOn(apiClient, "get").mockImplementation((async (path: string) => {
       if (path === "/chain/stats") {
         return {
@@ -75,13 +75,17 @@ describe("AiDecisions hub", () => {
     }) as never);
     renderPage();
     await waitFor(() => {
-      const covered = screen.getAllByText(/^Covered$/i);
-      // Model + Dataset + Bias = 3 COVERED
-      expect(covered.length).toBeGreaterThanOrEqual(3);
+      // CARVETRACE.UI.LAW_INDEPENDENCE Phase 1 — presence ≠ verification.
+      // The /chain/stats endpoint signals presence only ; cards surface PRESENT,
+      // never bare "COVERED" (which is reserved for the chain-resolved verdict
+      // surface on CoverageReport).
+      const present = screen.getAllByText(/^PRESENT$/i);
+      // Model + Dataset + Bias = 3 present.
+      expect(present.length).toBeGreaterThanOrEqual(3);
     });
   });
 
-  it("shows empty-state hint when no recent AI Act events + no audits", async () => {
+  it("shows empty-state hint when no recent compliance events + no audits", async () => {
     vi.spyOn(apiClient, "get").mockImplementation((async (path: string) => {
       if (typeof path === "string" && path.startsWith("/reports/history")) {
         return [];
@@ -91,7 +95,7 @@ describe("AiDecisions hub", () => {
     renderPage();
     // EmptyState (Phase 6) now uses concise 2-line copy
     expect(
-      await screen.findByText(/No AI Act events yet/i),
+      await screen.findByText(/No compliance events yet/i),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/No coverage report yet/i),

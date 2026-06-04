@@ -21,7 +21,7 @@ describe("CoverageReport F3", () => {
 
   it("renders the configure form", () => {
     renderPage();
-    expect(screen.getByText(/Run Article 12 audit/i)).toBeInTheDocument();
+    expect(screen.getByText(/Run evidence-coverage audit/i)).toBeInTheDocument();
     expect(screen.getByText(/Configure audit/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Output format/i)).toBeInTheDocument();
   });
@@ -138,10 +138,14 @@ describe("CoverageReport F3", () => {
     } as never);
     renderPage();
     fireEvent.click(screen.getByText(/Run audit/i));
-    expect(await screen.findByText(/articles covered/i)).toBeInTheDocument();
+    expect(await screen.findByText(/capabilities verified/i)).toBeInTheDocument();
     expect(screen.getByText(/Download signed report/i)).toBeInTheDocument();
+    // Phase 0 — ArticleVerdictCard now renders the capability label resolved
+    // via capabilityLabelFor(articleReference). "12.1" → "Chain emission",
+    // "12.4" → "Biometric-match provenance". The raw mechanism string is no
+    // longer the visible chip ; the capability label is.
     expect(screen.getByText(/Chain emission/i)).toBeInTheDocument();
-    expect(screen.getByText(/BiometricMatchEvent/i)).toBeInTheDocument();
+    expect(screen.getByText(/Biometric-match provenance/i)).toBeInTheDocument();
     expect(postSpy).toHaveBeenCalledWith(
       "/audits/ai-evidence",
       expect.objectContaining({ articles: ["all"], format: "pdf" }),
@@ -172,6 +176,6 @@ describe("CoverageReport F3", () => {
     await waitFor(() =>
       expect(screen.getByText(/Declare a retention policy/i)).toBeInTheDocument(),
     );
-    expect(screen.getByText(/0\/1 articles covered/i)).toBeInTheDocument();
+    expect(screen.getByText(/0\/1 capabilities verified/i)).toBeInTheDocument();
   });
 });

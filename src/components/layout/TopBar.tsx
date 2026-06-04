@@ -29,17 +29,47 @@ const ROLE_TONE: Record<string, string> = {
     "bg-rose-100 text-rose-900 dark:bg-rose-900/30 dark:text-rose-300",
 };
 
+// CARVETRACE.UI.LAW_INDEPENDENCE Phase 3 — top-bar breadcrumb title : map known
+// routes to the same display labels the sidebar uses (matches nav copy). Pre-
+// Phase-3 the breadcrumb was `pathname.slice(1).split("/")[0]` + CSS capitalize
+// — that produced "Ai-decisions" / "Prove-event" / "Anchoring" instead of the
+// nav's "AI Decisions" / "Prove event" / "Timestamping". Unknown routes still
+// fall back to the slug-capitalize path so a future route doesn't render blank.
+const ROUTE_TITLE: Record<string, string> = {
+  "": "Dashboard",
+  "ai-decisions": "AI Decisions",
+  events: "Events",
+  reports: "Reports",
+  anchoring: "Timestamping",
+  settings: "Settings",
+  verify: "Verify",
+  "prove-event": "Prove event",
+};
+
+function routeTitle(pathname: string): string {
+  if (pathname === "/") return "Dashboard";
+  const first = pathname.slice(1).split("/")[0];
+  if (Object.prototype.hasOwnProperty.call(ROUTE_TITLE, first)) {
+    return ROUTE_TITLE[first];
+  }
+  // Faithful fallback for routes not in the table : space the hyphens out + Title Case.
+  return first
+    .split("-")
+    .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : ""))
+    .join(" ");
+}
+
 export default function TopBar() {
   const { pathname } = useLocation();
   const { data, isError } = useServerHealth();
   const user = useCurrentUser();
   const healthy = !isError && data?.status === "UP";
-  const crumb = pathname === "/" ? "Dashboard" : pathname.slice(1).split("/")[0];
+  const crumb = routeTitle(pathname);
 
   return (
     <header className="flex h-12 items-center justify-between border-b border-slate-200 bg-white px-6 dark:border-slate-800 dark:bg-slate-900">
       <div className="text-sm text-slate-500 dark:text-slate-400">
-        <span className="capitalize">{crumb}</span>
+        <span>{crumb}</span>
       </div>
       <div className="flex items-center gap-4 text-xs">
         <div className="flex items-center gap-2">

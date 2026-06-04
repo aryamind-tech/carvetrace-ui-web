@@ -34,7 +34,7 @@ function renderJourneyAt(path: string) {
 describe("Moment 1 — Monthly compliance routine", () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it("officer can run Article 12 audit, see verdict, download report", async () => {
+  it("officer can run evidence-coverage audit, see verdict, download report", async () => {
     const post = vi.spyOn(apiClient, "post").mockResolvedValue({
       canonicalHash: "a".repeat(64),
       reportType: "article-12-coverage",
@@ -55,7 +55,7 @@ describe("Moment 1 — Monthly compliance routine", () => {
     renderJourneyAt("/ai-decisions/audit");
     fireEvent.click(screen.getByText(/Run audit/i));
 
-    expect(await screen.findByText(/7\/7 articles covered/i)).toBeInTheDocument();
+    expect(await screen.findByText(/7\/7 capabilities verified/i)).toBeInTheDocument();
     expect(screen.getByText(/Download signed report/i)).toBeInTheDocument();
     expect(post).toHaveBeenCalledWith(
       "/audits/ai-evidence",
