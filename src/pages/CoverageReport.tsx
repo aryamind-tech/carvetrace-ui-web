@@ -10,7 +10,12 @@ import type {
   Article12AuditResultDto,
 } from "@/api/types";
 
-const ALL_ARTICLES = ["12.1", "12.2a", "12.2b", "12.2c", "12.2d", "12.3", "12.4"];
+// CARVETRACE.FORGEABILITY Phase U2 (2026-06-04) — Article 14 added. Pre-U2 the toggle
+// omitted 14 entirely and the shipped report's Article 14 section was always empty ;
+// post-U2 the backend computer emits a binding-gated Article 14 verdict (delegated to
+// Article14Audit) and the report builder populates frameworkMapping with the
+// per-subsection evidence the renderer surfaces.
+const ALL_ARTICLES = ["12.1", "12.2a", "12.2b", "12.2c", "12.2d", "12.3", "12.4", "14"];
 
 const DEFAULT_FROM_MS = Date.now() - 30 * 24 * 60 * 60 * 1000;
 
