@@ -4,6 +4,7 @@ import HashDisplay from "@/components/ui/HashDisplay";
 import ComplianceStatusBadge, {
   type ComplianceStatus,
 } from "@/components/ui/ComplianceStatusBadge";
+import { capabilityLabelFor } from "@/components/ui/capabilityLabels";
 import type { ArticleVerdictDto } from "@/api/types";
 
 interface Props {
@@ -22,9 +23,11 @@ export default function ArticleVerdictCard({ verdict }: Props) {
         <div className="flex items-start justify-between gap-2">
           <div>
             <p className="text-xs uppercase tracking-wider text-slate-500">
-              Article {verdict.articleReference}
+              Capability
             </p>
-            <h3 className="text-sm font-semibold">{verdict.mechanism}</h3>
+            <h3 className="text-sm font-semibold">
+              {capabilityLabelFor(verdict.articleReference)}
+            </h3>
           </div>
           <ComplianceStatusBadge status={status} />
         </div>

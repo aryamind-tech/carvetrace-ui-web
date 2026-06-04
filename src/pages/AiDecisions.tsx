@@ -84,7 +84,7 @@ export default function AiDecisions() {
           title="Couldn't load compliance counts"
           detail={
             stats.error instanceof Error
-              ? `${stats.error.message} — obligation cards below default to 0 until /chain/stats responds.`
+              ? `${stats.error.message} — capability cards below default to 0 until /chain/stats responds.`
               : undefined
           }
           onRetry={() => stats.refetch()}
@@ -211,7 +211,7 @@ export default function AiDecisions() {
       </Card>
 
       <Card
-        title="Recent AI Act events"
+        title="Recent compliance events"
         action={
           <Link to="/events" className="text-xs text-accent hover:underline">
             View all events
@@ -222,7 +222,7 @@ export default function AiDecisions() {
         {recent.data && recentAiAct.length === 0 && (
           <EmptyState
             Icon={Inbox}
-            title="No AI Act events yet"
+            title="No compliance events yet"
             description={
               <>
                 Register your first model via the CLI to start producing

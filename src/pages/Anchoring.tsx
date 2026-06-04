@@ -183,7 +183,7 @@ export default function Anchoring() {
               Every CanonicalReport is timestamped by an RFC 3161 TSA at generation time.
             </p>
             <p className="mt-0.5 text-body-sm text-ink-secondary">
-              Immediate legal proof (eIDAS-qualified when paired with an eIDAS-listed TSP).
+              Immediate cryptographic timestamp from a third-party RFC 3161 authority.
               Failure aborts the report ; <code className="code-chip">--allow-no-tsa</code>
               {" "}is dev/test only.
             </p>

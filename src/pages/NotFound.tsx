@@ -42,7 +42,7 @@ export default function NotFound() {
                 <Link to="/ai-decisions" className="text-accent hover:underline">
                   AI Compliance
                 </Link>{" "}
-                — Article 12 obligation hub.
+                — evidence-coverage hub.
               </li>
               <li>
                 <Link to="/settings" className="text-accent hover:underline">

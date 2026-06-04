@@ -5,6 +5,7 @@ import Card from "@/components/ui/Card";
 import PageHeader from "@/components/ui/PageHeader";
 import ComplianceStatusBadge from "@/components/ui/ComplianceStatusBadge";
 import ArticleVerdictCard from "@/components/ui/ArticleVerdictCard";
+import { capabilityLabelFor } from "@/components/ui/capabilityLabels";
 import type {
   Article12AuditRequestDto,
   Article12AuditResultDto,
@@ -63,14 +64,14 @@ export default function CoverageReport() {
         breadcrumbs={[
           { label: "Home", href: "/" },
           { label: "AI Compliance", href: "/ai-decisions" },
-          { label: "Article 12 audit" },
+          { label: "Evidence-coverage audit" },
         ]}
-        title="Run Article 12 audit"
+        title="Run evidence-coverage audit"
         subtitle={
           <>
-            Audits each Article 12 obligation over a period of your chain. The
-            result is a signed <code className="code-chip">Article12CoverageReport</code>{" "}
-            the regulator can verify offline.
+            Audits each evidence-coverage capability over a period of your chain.
+            The result is a signed coverage report the recipient can verify
+            offline.
           </>
         }
       />
@@ -112,7 +113,7 @@ export default function CoverageReport() {
               />
             </label>
             <div className="md:col-span-2">
-              <p className="mb-1 text-xs text-slate-600 dark:text-slate-400">Articles to audit</p>
+              <p className="mb-1 text-xs text-slate-600 dark:text-slate-400">Capabilities to audit</p>
               <div className="flex flex-wrap gap-2">
                 <ArticleToggle
                   label="All"
@@ -122,7 +123,7 @@ export default function CoverageReport() {
                 {ALL_ARTICLES.map((a) => (
                   <ArticleToggle
                     key={a}
-                    label={`Article ${a}`}
+                    label={capabilityLabelFor(a)}
                     active={selectedArticles.includes(a) || selectedArticles.includes("all")}
                     onClick={() => toggleArticle(a)}
                   />
@@ -419,7 +420,7 @@ function ResultsView({
                 }
               />
               <h2 className="text-lg font-semibold">
-                {result.articlesCovered}/{result.articlesTotal} articles covered
+                {result.articlesCovered}/{result.articlesTotal} capabilities verified
               </h2>
             </div>
             <p className="mt-2 text-xs text-slate-500">

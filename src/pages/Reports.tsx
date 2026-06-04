@@ -115,7 +115,7 @@ export default function Reports() {
           <div className="flex items-end gap-4 text-sm">
             <label className="flex items-center gap-2">
               <input type="checkbox" checked={includeA12} onChange={(e) => setA12(e.target.checked)} />
-              Article 12 mapping
+              Capability-coverage mapping
             </label>
             <label className="flex items-center gap-2">
               <input type="checkbox" checked={includeTsa} onChange={(e) => setTsa(e.target.checked)} />

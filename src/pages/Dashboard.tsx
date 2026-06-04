@@ -259,7 +259,7 @@ export default function Dashboard() {
                 </Link>
                 {canGenerateReport && (
                   <Link to="/reports" className="btn-ghost">
-                    Generate Annex IV supplement
+                    Generate audit-trail supplement
                   </Link>
                 )}
               </div>
