@@ -122,8 +122,16 @@ export default function Dashboard() {
   // returned as pending. Otherwise the MetricCard should show its loading skeleton.
   const integrityLoading = crypto.isLoading || runIntegrity.isPending;
   const integrityStatus = crypto.data?.integrity?.status ?? "PENDING";
-  const integrityTone =
-    integrityStatus === "PASS" ? "ok" : integrityStatus === "FAIL" ? "danger" : "neutral";
+  // CARVETRACE.FORGEABILITY Phase U4 (2026-06-04) — IntegrityService emits
+  // "PASS (AUTHENTICATED)" or "PASS (HASH-ONLY)" since Phase A. The pre-U4 tone
+  // comparison was `integrityStatus === "PASS"` — a literal-string match that NEVER
+  // hits either of the new forms, so the tile rendered neutral/yellow for every
+  // passing chain. U4 parses the structured form : any "PASS …" → ok ; FAIL → danger.
+  const integrityTone = integrityStatus.startsWith("PASS")
+    ? "ok"
+    : integrityStatus === "FAIL"
+      ? "danger"
+      : "neutral";
   const oversightRate = oversight.data ? Math.round(oversight.data.coverageRate * 100) : 0;
   const oversightTone =
     oversightRate >= 80 ? "ok" : oversightRate >= 50 ? "warn" : "danger";
