@@ -198,6 +198,33 @@ export interface DashboardRecentActivityDto {
   events: Array<{ hash: string; seq: number; hlc: number; eventType: string }>;
 }
 
+// CARVETRACE.LAW_INDEPENDENCE Phase A2 (UI) — bound inference↔oversight pair feed.
+// One row pairs an AI inference event with the human-oversight event cryptographically
+// bound to it (oversight is null when no oversight event references this inference).
+export interface RecentDecisionsDto {
+  decisions: Array<{
+    inferenceEventHash: string;
+    inferenceChainSeq: number;
+    inferenceTimestampUtc: string;
+    modelId: string;
+    modelVersion: string | null;
+    modelArtifactHash: string | null;
+    inputBlobHash: string | null;
+    governingPolicyHash: string | null;
+    decisionOption: string | null;
+    confidence: number | null;
+    subjectPseudonym: string | null;
+    oversight: {
+      oversightEventHash: string;
+      oversightTimestampUtc: string;
+      reviewerId: string;
+      action: string;
+      rationale: string;
+    } | null;
+  }>;
+  totalInferences: number;
+}
+
 export interface DashboardCryptoStateDto {
   chainHead: {
     eventCount: number;
